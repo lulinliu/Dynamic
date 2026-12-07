@@ -1,0 +1,9 @@
+# name | gen_dyn.py arguments. LPD experiment G1 (M5): generative Evolve, {traj, rec} x {id, loso:billiards, loso:wrecking_ball}, seed 0.
+g-id-h3ctx-traj | --form traj --source h3ctx --layers 19,29,39 --split id
+g-id-h3ctx-rec  | --form rec  --source h3ctx --layers 19,29,39 --split id
+g-bl-h3ctx-traj | --form traj --source h3ctx --layers 19,29,39 --split loso:billiards
+g-bl-h3ctx-rec  | --form rec  --source h3ctx --layers 19,29,39 --split loso:billiards
+g-wb-h3ctx-traj | --form traj --source h3ctx --layers 19,29,39 --split loso:wrecking_ball
+g-wb-h3ctx-rec  | --form rec  --source h3ctx --layers 19,29,39 --split loso:wrecking_ball
+g-id-vae-traj   | --form traj --source vae --split id
+g-bl-vae-traj   | --form traj --source vae --split loso:billiards

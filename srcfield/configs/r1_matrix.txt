@@ -1,0 +1,9 @@
+# name | render.py arguments.  @E0@ = the E0 run directory with the seed-0 checkpoints (lpd_r1_train.sbatch: runs/lpd-e0n).
+base        | --arm base
+ctrl        | --arm ctrl --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+gtd         | --arm gtd  --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+lpd-v1      | --arm lpd --variant v1 --ckpt @E0@/id-h3ctx-v1-s0/ckpt.pt
+lpd-v2      | --arm lpd --variant v2 --ckpt @E0@/id-h3ctx-v2-s0/ckpt.pt
+lpd-v3      | --arm lpd --variant v3 --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+lpd-v3-frz  | --arm lpd --variant v3 --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt --freeze-dyn
+lpd-v3-free | --arm lpd --variant v3 --w-state 0 --lr-dyn 1e-4

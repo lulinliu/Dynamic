@@ -1,0 +1,17 @@
+# whitelist: only code and documents are versioned; data, models, runs, logs and credentials never are
+/*
+!/.gitignore
+!/srcfield/
+!/probe_prep/
+/srcfield/logs/
+/srcfield/corr/
+/srcfield/ovf/
+/probe_prep/logs/
+/probe_prep/bundle/
+__pycache__/
+*.pyc
+*.pt
+*.npy
+*.npz
+*.mp4
+*.tmp

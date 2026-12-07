@@ -1,0 +1,17 @@
+# name | train_dyn.py arguments.  LPD milestone M3, part B: does the loss itself reward stillness? Loss-weight ablation of the E0 state loss.
+# Source h3ctx 19,29,39, variant v2, seed 0, --norm clip (the default). Baseline weights: mov=1,sta=0.3,vel=1,dsta=0.1,dbody=0.5,u0=1
+#   mov   Huber on the COM readout of moving / triggered bodies      sta    the same on static bodies (target 0)
+#   vel   Huber on frame-to-frame velocity of dynamic bodies         dsta   dense field on static tokens (target 0)
+#   dbody dense field on body tokens (the body's COM displacement)   u0     initial velocity (v3 only; unused by v2)
+# Line order matters: lpd_train.sbatch with NSHARD=4 gives shard s the lines s and s + 4 = one weight setting on both splits, and each shard
+# writes to its own directory runs/lpd-m3/w-<setting> (report.py would otherwise average the settings as if they were seeds).
+#   for s in 0 1 2 3; do n=(base nosta nodense movonly); MATRIX=$SF/configs/m3_matrix.txt OUT=$DW/runs/lpd-m3/w-${n[$s]} NG=1 NSHARD=4 SHARD=$s \
+#     sbatch --job-name=lpd-m3-w${n[$s]} --gres=gpu:H200:1 --cpus-per-task=4 --mem=80G --time=02:30:00 $SF/slurm/lpd_train.sbatch; done
+id-base     | --source h3ctx --layers 19,29,39 --variant v2 --split id
+id-nosta    | --source h3ctx --layers 19,29,39 --variant v2 --split id --w mov=1,sta=0,vel=1,dsta=0,dbody=0.5,u0=1
+id-nodense  | --source h3ctx --layers 19,29,39 --variant v2 --split id --w mov=1,sta=0.3,vel=1,dsta=0,dbody=0,u0=1
+id-movonly  | --source h3ctx --layers 19,29,39 --variant v2 --split id --w mov=1,sta=0,vel=0,dsta=0,dbody=0,u0=0
+bl-base     | --source h3ctx --layers 19,29,39 --variant v2 --split loso:billiards
+bl-nosta    | --source h3ctx --layers 19,29,39 --variant v2 --split loso:billiards --w mov=1,sta=0,vel=1,dsta=0,dbody=0.5,u0=1
+bl-nodense  | --source h3ctx --layers 19,29,39 --variant v2 --split loso:billiards --w mov=1,sta=0.3,vel=1,dsta=0,dbody=0,u0=1
+bl-movonly  | --source h3ctx --layers 19,29,39 --variant v2 --split loso:billiards --w mov=1,sta=0,vel=0,dsta=0,dbody=0,u0=0

@@ -1,0 +1,7 @@
+# learning curve of the state model (2026-12-03): the same E0 run on a fixed random subset of the 521 training clips (val / test unchanged).
+# 100 % = runs/lpd-e0n/id-h3ctx-v2-s0 (2.118) and id-oracle-v3-s0 (1.948). Output: runs/lpd-e0frac (read result.json; report.md there would pool the fractions).
+fr12-h3ctx-v2  | --source h3ctx  --layers 19,29,39 --variant v2 --split id --train-frac 0.125
+fr25-h3ctx-v2  | --source h3ctx  --layers 19,29,39 --variant v2 --split id --train-frac 0.25
+fr50-h3ctx-v2  | --source h3ctx  --layers 19,29,39 --variant v2 --split id --train-frac 0.5
+fr25-oracle-v3 | --source oracle --variant v3 --split id --train-frac 0.25
+fr50-oracle-v3 | --source oracle --variant v3 --split id --train-frac 0.5

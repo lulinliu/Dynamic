@@ -1,0 +1,79 @@
+{
+ "cache_format": "h3arms",
+ "cond_mix": {
+  "t2v": 0.0,
+  "i2v": 0.0,
+  "v2v": 1.0
+ },
+ "v2v": {
+  "ctx_latents": [
+   5
+  ],
+  "keyframe": true
+ },
+ "stream": {
+  "seed": 0
+ },
+ "accum": 1,
+ "fp32_inputs": true,
+ "ckpt_fracs": [],
+ "val": false,
+ "log_every": 10,
+ "empty_prompt": "/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/probe_prep/bundle/h3train/empty_space_t2va.pt",
+ "lora": {
+  "r": 32,
+  "alpha": 32,
+  "targets_regex": "transformer_blocks\\.(19|[2-4][0-9])\\.(attn\\.(to_q|to_k|to_v|to_out\\.0)|ff\\.net\\.(0\\.proj|2))",
+  "init": "gaussian",
+  "init_seed": 0,
+  "fp32": true
+ },
+ "speed": {
+  "attn_backend": "_native_cudnn",
+  "autocast": true,
+  "tf32": true
+ },
+ "motion_weight": {
+  "alpha": 4.0,
+  "top": 0.1
+ },
+ "cdl_sched": {
+  "kind": "cosine",
+  "warmup": 50,
+  "min": 0.0,
+  "horizon": 15000
+ },
+ "cdl_ema": 0.99,
+ "cdl_resume_every": 50,
+ "note": "mt3sub-probe-dis-s0: mt3-probe-s0 (MOTION-DISC DISC-1/2/3, frozen base H3, probe heads only) rebuilt on the TAMU cluster: NVIDIA subset = HF video shard 5 of 9 scenes intersected with train_mt3_nv.txt (677 of 2,339 clips), labels = DIS mov rule (piq_labels_v2) (see probe_prep/README.md), 1 node x 8 H200, stop at 2000 of the 15000-step cosine (= the original steps_cap), save every 250",
+ "data_list": {
+  "list": "/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/runs/mt3sub-probe-dis-s0/train_cached.txt",
+  "dirs": {
+   "nv_": "/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/data/nvsynth/mt3sub/cache"
+  }
+ },
+ "batch_mode": "bucket",
+ "save_raw": true,
+ "save_every": 250,
+ "caption_mix": {
+  "full": 0.7,
+  "setup": 0.3,
+  "cut": 0.0
+ },
+ "tia": {
+  "v3": "probe",
+  "blocks": [
+   1,
+   9,
+   19,
+   29,
+   39
+  ],
+  "labels": "/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/data/nvsynth/mt3sub/labels_dis",
+  "head_lr": 0.0003,
+  "dq": 64,
+  "flush_every": 40,
+  "probe_out": "/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/runs/mt3sub-probe-dis-s0/probe"
+ },
+ "no_lora": true
+}

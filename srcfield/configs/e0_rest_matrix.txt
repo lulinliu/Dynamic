@@ -1,0 +1,39 @@
+# name | train_dyn.py arguments.   Lines starting with # are skipped. A run whose result.json exists is skipped.
+# --- A. in-distribution split: every source x every variant
+id-h3fut1-v1  | --source h3fut1 --layers 19,39    --variant v1 --split id
+id-h3fut1-v2  | --source h3fut1 --layers 19,39    --variant v2 --split id
+id-h3fut1-v3  | --source h3fut1 --layers 19,39    --variant v3 --split id
+id-vae-v1     | --source vae    --variant v1 --split id
+id-vae-v2     | --source vae    --variant v2 --split id
+id-vae-v3     | --source vae    --variant v3 --split id
+id-rgb-v1     | --source rgb    --variant v1 --split id
+id-rgb-v2     | --source rgb    --variant v2 --split id
+id-rgb-v3     | --source rgb    --variant v3 --split id
+id-oracle-v1  | --source oracle --variant v1 --split id
+id-oracle-v2  | --source oracle --variant v2 --split id
+id-oracle-v3  | --source oracle --variant v3 --split id
+# --- B. which H3 layer (one layer at a time, v3)
+id-h3ctx-l09-v3 | --source h3ctx --layers 9  --variant v3 --split id
+id-h3ctx-l19-v3 | --source h3ctx --layers 19 --variant v3 --split id
+id-h3ctx-l29-v3 | --source h3ctx --layers 29 --variant v3 --split id
+id-h3ctx-l39-v3 | --source h3ctx --layers 39 --variant v3 --split id
+# --- C. unseen motion type: one scene left out of training
+lo-wb-h3ctx-v1 | --source h3ctx --layers 19,29,39 --variant v1 --split loso:wrecking_ball
+lo-wb-h3ctx-v2 | --source h3ctx --layers 19,29,39 --variant v2 --split loso:wrecking_ball
+lo-wb-h3ctx-v3 | --source h3ctx --layers 19,29,39 --variant v3 --split loso:wrecking_ball
+lo-wb-vae-v1   | --source vae --variant v1 --split loso:wrecking_ball
+lo-wb-vae-v2   | --source vae --variant v2 --split loso:wrecking_ball
+lo-wb-vae-v3   | --source vae --variant v3 --split loso:wrecking_ball
+lo-wb-oracle-v3 | --source oracle --variant v3 --split loso:wrecking_ball
+lo-bl-h3ctx-v1 | --source h3ctx --layers 19,29,39 --variant v1 --split loso:billiards
+lo-bl-h3ctx-v2 | --source h3ctx --layers 19,29,39 --variant v2 --split loso:billiards
+lo-bl-h3ctx-v3 | --source h3ctx --layers 19,29,39 --variant v3 --split loso:billiards
+lo-bl-vae-v1   | --source vae --variant v1 --split loso:billiards
+lo-bl-vae-v2   | --source vae --variant v2 --split loso:billiards
+lo-bl-vae-v3   | --source vae --variant v3 --split loso:billiards
+lo-bl-oracle-v3 | --source oracle --variant v3 --split loso:billiards
+# --- D. unseen speeds: the fastest quarter of every scene left out
+sp-h3ctx-v2 | --source h3ctx --layers 19,29,39 --variant v2 --split speed
+sp-h3ctx-v3 | --source h3ctx --layers 19,29,39 --variant v3 --split speed
+sp-vae-v2   | --source vae --variant v2 --split speed
+sp-vae-v3   | --source vae --variant v3 --split speed

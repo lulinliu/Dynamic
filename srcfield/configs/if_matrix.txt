@@ -1,0 +1,7 @@
+# M6 interface comparison: name | render_if.py arguments.  @E0@ = the E0 run directory with the seed-0 checkpoints (lpd_if.sbatch: runs/lpd-e0n).
+# One arm per 1-GPU job: ARM=<name> sbatch srcfield/slurm/lpd_if.sbatch.  seq arms get --seq-gate from the job's smoke decision (runs/lpd-if/seq_gate.txt).
+xattn-gtd  | --iface xattn --arm gtd  --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+splat-gtd  | --iface splat --arm gtd  --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+splat-ctrl | --iface splat --arm ctrl --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+seq-gtd    | --iface seq   --arm gtd  --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt
+seq-ctrl   | --iface seq   --arm ctrl --ckpt @E0@/id-h3ctx-v3-s0/ckpt.pt

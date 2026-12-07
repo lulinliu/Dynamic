@@ -1,0 +1,4 @@
+# V-JEPA 2 rows of the E0 matrix (need feat_vjepa.npy from lpd_cache2.sbatch). MATRIX=srcfield/configs/e0_vjepa_matrix.txt sbatch srcfield/slurm/lpd_train.sbatch
+id-vjepa-v1   | --source vjepa  --variant v1 --split id
+id-vjepa-v2   | --source vjepa  --variant v2 --split id
+id-vjepa-v3   | --source vjepa  --variant v3 --split id

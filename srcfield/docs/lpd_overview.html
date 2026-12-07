@@ -1,0 +1,376 @@
+<title>LPD-DiT 项目概览</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one reading column (about 46rem); figures and tables may be wider inside their own scroll boxes.
+   Two hues carry meaning everywhere on the page: --t = physical time, --tau = diffusion time. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #16212b; --muted: #55636f; --line: #d3dae1;
+  --t: #0a756f; --t-soft: #dff1ef; --tau: #6747c7; --tau-soft: #ebe6fa; --warn: #9a5b00; --warn-soft: #fbf0db;
+  --f-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --f-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151b; --surface: #172029; --fg: #e2e8ed; --muted: #95a3af; --line: #2c3945;
+  --t: #45c7bd; --t-soft: #12332f; --tau: #ab97f2; --tau-soft: #261f47; --warn: #e3ae55; --warn-soft: #33290f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #172029; --fg: #e2e8ed; --muted: #95a3af; --line: #2c3945;
+  --t: #45c7bd; --t-soft: #12332f; --tau: #ab97f2; --tau-soft: #261f47; --warn: #e3ae55; --warn-soft: #33290f; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.5rem 4rem; }
+main { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.75rem; }
+section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+header { display: flex; flex-direction: column; gap: 0.9rem; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; padding-top: 0.25rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.lede { font-size: 1.08rem; color: var(--fg); }
+.meta { font-family: var(--f-mono); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+.muted { color: var(--muted); }
+.t { color: var(--t); font-weight: 600; } .tau { color: var(--tau); font-weight: 600; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; }
+
+.eqs { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.15rem; display: grid;
+  grid-template-columns: auto 1fr; gap: 0.5rem 1.25rem; align-items: baseline; }
+.eqs dt { font-family: var(--f-display); font-weight: 600; white-space: nowrap; }
+.eqs dd { margin: 0; min-width: 0; }
+.eqs .f { font-family: var(--f-mono); font-size: 0.92rem; display: block; overflow-wrap: anywhere; }
+.eqs .d { color: var(--muted); font-size: 0.9rem; display: block; }
+@media (max-width: 30rem) { .eqs { grid-template-columns: 1fr; gap: 0.15rem; } .eqs dd { margin-bottom: 0.6rem; } }
+
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; line-height: 1.5; }
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-display); font-weight: 600; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.03em; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.k { font-family: var(--f-mono); font-size: 0.84rem; white-space: nowrap; }
+tr.hl td { background: var(--t-soft); }
+tr.hl td:first-child { padding-left: 0.5rem; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+figcaption { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem; overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--f-body); }
+.fig text { fill: var(--fg); font-size: 12.5px; }
+.fig .sm { font-size: 11px; fill: var(--muted); }
+.fig .bx { fill: var(--bg); stroke: var(--fg); stroke-width: 1.2; }
+.fig .bt { fill: var(--t-soft); stroke: var(--t); stroke-width: 1.6; }
+.fig .bu { fill: var(--tau-soft); stroke: var(--tau); stroke-width: 1.6; }
+.fig .ln { stroke: var(--fg); stroke-width: 1.2; fill: none; }
+.fig .lt { stroke: var(--t); stroke-width: 1.6; fill: none; }
+.fig .lu { stroke: var(--tau); stroke-width: 1.6; fill: none; }
+.fig .dash { stroke-dasharray: 5 4; }
+.fig .ft { fill: var(--t); } .fig .fu { fill: var(--tau); } .fig .ff { fill: var(--fg); }
+.fig .tt { fill: var(--t); font-weight: 600; } .fig .tu { fill: var(--tau); font-weight: 600; }
+.fig .b { font-weight: 600; }
+
+.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 0.45rem 0.8rem; align-items: center; font-size: 0.9rem; }
+.bars .bar { height: 0.7rem; background: var(--line); border-radius: 2px; min-width: 2px; }
+.bars .bar.h { background: var(--t); }
+.bars .v { font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 0.82rem; text-align: right; }
+
+.note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 0.75rem 1rem; font-size: 0.93rem; border-radius: 0 6px 6px 0; }
+.note strong { color: var(--warn); }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 0.72rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.pill.done { background: var(--t-soft); border-color: var(--t); color: var(--t); }
+.pill.run { background: var(--tau-soft); border-color: var(--tau); color: var(--tau); }
+.pill.todo { color: var(--muted); }
+</style>
+
+<main>
+<header>
+  <div class="meta">Dynamic_World / srcfield · 状态截至 2026-12-02 晚</div>
+  <h1>LPD-DiT：在视频 DiT 里维护一个沿真实时间演化的物理状态</h1>
+  <p class="lede">视频扩散模型只有一条时间轴：去噪进度 <span class="tau">τ</span>。画面里物体怎么动，是每个去噪步重新隐式算出来的，没有一个量从第 1 帧被推到第 90 帧。LPD-DiT（Latent Physics Dynamics DiT）在冻结的 MiniMax H3 上加第二条时间轴：物理时间 <span class="t">t</span>。先从 H3 的 hidden state 里提取动力学状态，用同一个转移算子沿 t 向前推，再让 H3 在每个去噪步读这条状态轨迹来生成视频。</p>
+</header>
+
+<section>
+  <h2>一、要解决的问题</h2>
+  <p>任务是视频续写（V2V）：给 17 帧上下文，生成之后的 90 帧，要求物体按物理规律运动。评测数据是 NVIDIA 物理仿真片段（有精确的刚体轨迹真值），之后扩到 Physics-IQ Verified 和 WISA。</p>
+  <p>项目的三步结构来自用户的提案：</p>
+  <dl class="eqs">
+    <dt>Extract</dt><dd><span class="f">S₀ = E( H_DiT(V_obs) )</span><span class="d">从 DiT 看上下文时的 hidden state 里读出初始动力学状态</span></dd>
+    <dt>Evolve</dt><dd><span class="f">S_{t+1} = F( S_t, G, Δt )</span><span class="d">同一个 F 反复使用，沿物理时间向前推；G 是静态场景记忆</span></dd>
+    <dt>Render</dt><dd><span class="f">v = G_ψ( x_τ, τ, c, S_{1:T} )</span><span class="d">DiT 在每个去噪步读整条状态轨迹，预测速度场</span></dd>
+  </dl>
+</section>
+
+<section>
+  <h2>二、动机：已有的证据</h2>
+  <p>这些数字来自上一条路线（mt3 和探针实验），是在 Physics-IQ 上测的。</p>
+  <h3>1. H3 自己已经在推断未来的运动</h3>
+  <p>162 个已在运动的 Physics-IQ 样本，前 5 步运动方向和真值的余弦相似度：</p>
+  <div class="scroll"><table>
+    <thead><tr><th>运动来源</th><th class="n">cos</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>用真值运动驱动旧模块生成的视频</td><td class="n">0.56</td><td class="muted">参考值，不是严格上限：含标签噪声、旧模块没照做的部分、生成的随机性</td></tr>
+      <tr><td>从 H3 block 39 读出</td><td class="n">0.47</td><td class="muted">探针读 hidden state</td></tr>
+      <tr><td>微调后的 H3 生成的视频</td><td class="n">0.44</td><td class="muted"></td></tr>
+      <tr><td>匀速外推</td><td class="n">0.32</td><td class="muted">不需要任何模型</td></tr>
+      <tr><td>mt3 的外部模拟器 DynNet</td><td class="n">0.27</td><td class="muted">比匀速外推还差</td></tr>
+    </tbody>
+  </table></div>
+  <p>怎么读这张表（2026-12-06 更正）：绝对值偏低主要是测量方式造成的。Physics-IQ 没有精确运动，这里的“真值”是真实视频上的光流标签（32 像素一格），逐格余弦的平均又被慢速格子拉低；同一套测量在有仿真真值的数据上，真实视频自己是 0.87。0.47 和 0.44 没有误差条，只能说两者相当；两者都明显好于匀速外推。只看第一步未来时，探针（0.42）和“把已发生的运动原样往后搬”（0.42）一样，H3 的优势在 5 步的范围上才显出来。</p>
+  <p>更干净的证据来自有精确仿真真值的数据（NVIDIA 测试集 73 段，物体未来轨迹的误差，单位 token，越低越好）：</p>
+  <div class="scroll"><table>
+    <thead><tr><th>初始状态从哪里读</th><th class="n">轨迹误差</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>匀速外推</td><td class="n">11.87</td><td class="muted">不需要任何模型</td></tr>
+      <tr><td>完全不动</td><td class="n">3.44</td><td class="muted"></td></tr>
+      <tr><td>另训一个看 RGB 的网络</td><td class="n">2.99</td><td class="muted"></td></tr>
+      <tr><td>VAE latent</td><td class="n">2.65</td><td class="muted"></td></tr>
+      <tr><td>H3 block 9</td><td class="n">2.39</td><td class="muted"></td></tr>
+      <tr><td>H3 block 19</td><td class="n">2.21</td><td class="muted"></td></tr>
+      <tr><td>H3 block 29</td><td class="n">2.19</td><td class="muted"></td></tr>
+      <tr><td>H3 block 39</td><td class="n">2.13</td><td class="muted">层越深越好</td></tr>
+      <tr><td>H3 block 19 + 29 + 39（可学权重）</td><td class="n">2.14</td><td class="muted">学到的权重 0.29 / 0.33 / 0.38，接近均匀</td></tr>
+      <tr><td>V-JEPA 特征</td><td class="n">2.15</td><td class="muted">和 H3 打平</td></tr>
+      <tr><td>精确运动学（不看图）</td><td class="n">1.95</td><td class="muted">参考：输入再好也只到这里</td></tr>
+    </tbody>
+  </table></div>
+  <p>结论：从 H3 内部读明显好于另训一个看 RGB 的网络（2.13 对 2.99）。但 V-JEPA 和 H3 打平，所以证据支持的是“预训练视频模型的特征远好于 RGB”，不是“只有 H3 内部才行”；选 H3 是因为它本来就在生成回路里，不用多挂一个模型。</p>
+  <h3>2. 放在 DiT 外面的模拟器走不通</h3>
+  <p>mt3 的 DynNet 是 DiT 外的独立模块：读第 19 块的特征（切断梯度），滚动出 2D 位移，再搬运特征。用真值运动驱动时得 75.7 分，说明“运动对了画面就对”；但用它自己预测的运动只有 27.8 分，低于不加它的 51.8。</p>
+  <h3>3. 把 DiT 自己的运动再喂回去没有收益</h3>
+  <p>两遍生成（第一遍读出运动，第二遍强加回去）得 47.99 和 48.45，都低于 51.8。只重复 DiT 已经知道的东西不够，需要一个有自己归纳偏置的演化过程：权重共享的转移、显式的位置和速度。</p>
+  <h3>由此得到的设计要求</h3>
+  <ul>
+    <li>状态从 DiT 的 hidden state 初始化（证据 1）。</li>
+    <li>演化部分和 DiT 一起训练、被 DiT 使用，不是外挂的规划器（证据 2）。</li>
+    <li>演化要带来 DiT 没有的结构：沿物理时间递归、每一步同一个算子（证据 3）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>三、架构</h2>
+  <figure>
+    <div class="fig">
+    <svg viewBox="0 0 990 520" role="img" aria-label="LPD-DiT 架构：状态沿物理时间只滚动一次，冻结的 H3 在每个去噪步通过交叉注意力读同一条状态轨迹">
+      <defs>
+        <marker id="af" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon class="ff" points="0,0 9,4 0,8"/></marker>
+        <marker id="at" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon class="ft" points="0,0 9,4 0,8"/></marker>
+        <marker id="au" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon class="fu" points="0,0 9,4 0,8"/></marker>
+      </defs>
+
+      <text x="20" y="26" class="tt">物理时间 t：状态只滚动一次</text>
+
+      <!-- extract lane -->
+      <rect class="bx" x="20" y="110" width="110" height="50" rx="4"/>
+      <text x="75" y="139" text-anchor="middle">上下文 17 帧</text>
+      <line class="ln" x1="130" y1="135" x2="158" y2="135" marker-end="url(#af)"/>
+      <rect class="bx" x="160" y="110" width="140" height="50" rx="4"/>
+      <text x="230" y="131" text-anchor="middle" class="b">冻结 H3</text>
+      <text x="230" y="148" text-anchor="middle" class="sm">只输入上下文</text>
+      <text x="230" y="180" text-anchor="middle" class="sm">取 block 19 / 29 / 39 的输入</text>
+      <line class="ln" x1="300" y1="135" x2="338" y2="135" marker-end="url(#af)"/>
+      <rect class="bt" x="340" y="110" width="90" height="50" rx="4"/>
+      <text x="385" y="139" text-anchor="middle" class="b">Extract E</text>
+      <line class="lt" x1="385" y1="110" x2="385" y2="82" marker-end="url(#at)"/>
+      <rect class="bt" x="340" y="40" width="90" height="40" rx="4"/>
+      <text x="385" y="64" text-anchor="middle">G 场景记忆</text>
+
+      <!-- G bus -->
+      <polyline class="lt" points="430,60 932,60"/>
+      <line class="lt" x1="566" y1="60" x2="566" y2="128" marker-end="url(#at)"/>
+      <line class="lt" x1="696" y1="60" x2="696" y2="128" marker-end="url(#at)"/>
+      <line class="lt" x1="810" y1="60" x2="810" y2="128" marker-end="url(#at)"/>
+      <line class="lt" x1="882" y1="60" x2="882" y2="128" marker-end="url(#at)"/>
+      <text x="680" y="50" text-anchor="middle" class="sm">每一步都读 G；F 的权重在所有步共享</text>
+
+      <!-- state chain -->
+      <line class="lt" x1="430" y1="135" x2="468" y2="135" marker-end="url(#at)"/>
+      <rect class="bt" x="470" y="110" width="64" height="50" rx="4"/>
+      <text x="502" y="139" text-anchor="middle" class="b">S₀</text>
+      <line class="lt" x1="534" y1="135" x2="598" y2="135" marker-end="url(#at)"/>
+      <text x="566" y="152" text-anchor="middle" class="tt">F</text>
+      <rect class="bt" x="600" y="110" width="64" height="50" rx="4"/>
+      <text x="632" y="139" text-anchor="middle" class="b">S₁</text>
+      <line class="lt" x1="664" y1="135" x2="728" y2="135" marker-end="url(#at)"/>
+      <text x="696" y="152" text-anchor="middle" class="tt">F</text>
+      <rect class="bt" x="730" y="110" width="64" height="50" rx="4"/>
+      <text x="762" y="139" text-anchor="middle" class="b">S₂</text>
+      <line class="lt" x1="794" y1="135" x2="826" y2="135" marker-end="url(#at)"/>
+      <text x="810" y="152" text-anchor="middle" class="tt">F</text>
+      <text x="846" y="140" text-anchor="middle" class="b">…</text>
+      <line class="lt" x1="866" y1="135" x2="898" y2="135" marker-end="url(#at)"/>
+      <text x="882" y="152" text-anchor="middle" class="tt">F</text>
+      <rect class="bt" x="900" y="110" width="64" height="50" rx="4"/>
+      <text x="932" y="139" text-anchor="middle" class="b">S₉₀</text>
+
+      <!-- cross-attention drops -->
+      <line class="lt dash" x1="632" y1="160" x2="632" y2="338" marker-end="url(#at)"/>
+      <line class="lt dash" x1="762" y1="160" x2="762" y2="338" marker-end="url(#at)"/>
+      <line class="lt dash" x1="932" y1="160" x2="932" y2="338" marker-end="url(#at)"/>
+      <text x="642" y="226" class="sm">交叉注意力：</text>
+      <text x="642" y="242" class="sm">未来 latent 读它那一帧的状态</text>
+
+      <text x="20" y="262" class="tu">扩散时间 τ：去噪约 30 步，</text>
+      <text x="20" y="280" class="tu">每一步都读同一条 S 轨迹</text>
+
+      <!-- H3 render -->
+      <rect class="bu" x="340" y="290" width="640" height="150" rx="6"/>
+      <text x="356" y="314" class="b">冻结的 H3（50 个 block）+ 6 个适配器</text>
+      <rect class="bx" x="356" y="340" width="130" height="46" rx="3"/>
+      <text x="421" y="360" text-anchor="middle">上下文 latent 0–4</text>
+      <text x="421" y="376" text-anchor="middle" class="sm">保持干净</text>
+      <rect class="bx" x="600" y="340" width="64" height="46" rx="3"/>
+      <text x="632" y="360" text-anchor="middle">x_τ</text>
+      <text x="632" y="376" text-anchor="middle" class="sm">latent 5</text>
+      <rect class="bx" x="730" y="340" width="64" height="46" rx="3"/>
+      <text x="762" y="360" text-anchor="middle">x_τ</text>
+      <text x="762" y="376" text-anchor="middle" class="sm">latent 6</text>
+      <text x="846" y="368" text-anchor="middle" class="b">…</text>
+      <rect class="bx" x="900" y="340" width="64" height="46" rx="3"/>
+      <text x="932" y="360" text-anchor="middle">x_τ</text>
+      <text x="932" y="376" text-anchor="middle" class="sm">latent 31</text>
+      <text x="356" y="418" class="sm">适配器接在 block 8 · 14 · 20 · 26 · 32 · 38 的输入，输出零初始化（第 0 步等于原始 H3）</text>
+
+      <!-- tau loop -->
+      <path class="lu" d="M 900 440 C 900 496, 440 496, 440 444" marker-end="url(#au)"/>
+      <text x="670" y="508" text-anchor="middle" class="tu">下一个去噪步</text>
+
+      <!-- output -->
+      <line class="ln" x1="340" y1="365" x2="302" y2="365" marker-end="url(#af)"/>
+      <rect class="bx" x="180" y="340" width="120" height="50" rx="4"/>
+      <text x="240" y="361" text-anchor="middle" class="b">速度 v</text>
+      <text x="240" y="378" text-anchor="middle" class="sm">目标 x₀ − ε</text>
+      <line class="ln" x1="180" y1="365" x2="132" y2="365" marker-end="url(#af)"/>
+      <rect class="bx" x="20" y="340" width="110" height="50" rx="4"/>
+      <text x="75" y="369" text-anchor="middle">未来 90 帧</text>
+    </svg>
+    </div>
+    <figcaption>绿色是物理时间：状态从上下文提取一次，沿 t 滚到第 90 帧，全程不看任何未来帧，也不依赖噪声水平。紫色是扩散时间：H3 每个去噪步都通过交叉注意力读同一条状态轨迹。图里只画了 S₁、S₂，实际每个未来 latent k 读的是它末帧对应的状态（第 1、5、9、…、90 帧）；适配器的记忆里还有 252 个场景 token G。</figcaption>
+  </figure>
+
+  <h3>状态长什么样</h3>
+  <p>状态是 252 个空间 token，和 H3 一个 latent 帧的 12 × 21 网格一一对应，每个 token 256 维。它跟着“第 16 帧时位于这个格子的那块物质”走（拉格朗日视角），所以是持久的：同一个 token 从头到尾描述同一块东西。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>分量</th><th class="n">维数</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td class="k">p</td><td class="n">2</td><td>这块物质现在的位置（token 坐标）</td></tr>
+      <tr><td class="k">u</td><td class="n">2</td><td>速度（token / 帧）</td></tr>
+      <tr><td class="k">z</td><td class="n">252</td><td>其余的隐状态：外观、质量感、接触关系等，不显式监督</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>三个模块</h3>
+  <ul>
+    <li><strong>Extract。</strong>把冻结 H3 只看 5 个上下文 latent 时 block 19、29、39 的输入按通道标准化，加权投影到 256 维，过 2 层时空注意力。最后一个上下文帧的 token 作为 S₀，时间平均作为场景记忆 G。</li>
+    <li><strong>Evolve。</strong>4 层注意力块组成的 F，每一步对状态做自注意力、对 G 做交叉注意力。三种变体见下表，它们输出同一种量（每个 token 上物质的位移场），所以监督和指标完全相同。</li>
+    <li><strong>Render。</strong>H3 全部冻结。6 个适配器让未来 latent 的视频 token 对 504 个记忆 token 做交叉注意力：252 个状态 token 加 252 个场景 token。状态 token 的注意力位置是它<em>现在</em>所在的位置（网格 + 位移，二维旋转位置编码），所以视频 token 找到的是已经移动到自己这里的那块物质。</li>
+  </ul>
+
+  <h3>Evolve 的三种变体</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>变体</th><th>做法</th><th>检验什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">v1 direct</td><td>S₀ 加时间编码，一次前向给出所有未来帧。没有递归，没有共享转移。</td><td>对照：不要“沿时间演化”行不行</td></tr>
+      <tr><td class="k">v2 recurrent</td><td>S_{t+1} = S_t + F(S_t, G)，每步同一个 F，状态是纯隐变量。</td><td>共享转移本身有没有用</td></tr>
+      <tr><td class="k">v3 structured</td><td>F 输出加速度 a 和 Δz；显式积分 u += a·Δt，p += u·Δt。注意力按当前位置 p 编码。</td><td>显式的位置 / 速度结构有没有用</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>四、训练目标</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>损失</th><th>内容</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>Flow matching</td><td>H3 原本的损失，只算未来 27 个 latent。σ 用 H3 的 shift-12 曲线。</td><td><span class="pill done">已实现</span></td></tr>
+      <tr><td>状态 / 多步 rollout</td><td>位移场对仿真真值的刚体质心轨迹，训练时程从 12 帧逐步加到 68 帧（Render 里是 90 帧）。</td><td><span class="pill done">已实现</span></td></tr>
+      <tr><td>路径一致性（A / B）</td><td>一步走 2Δt 应该等于两步各走 Δt。</td><td><span class="pill todo">未做</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Render 阶段的总损失是 flow matching + 0.1 × 状态损失。只训练适配器（约 3600 万参数）和 E、F（约 1000 万参数），H3 的 64 GB 权重不动。文本条件用空 prompt，避免 caption 泄露结果。</p>
+</section>
+
+<section>
+  <h2>五、实验路线</h2>
+  <p>先不生成视频，单独验证每一段，再接起来。</p>
+
+  <h3>E0：Extract + Evolve 能不能预测未来运动 <span class="pill done">第一轮完成</span></h3>
+  <p>不涉及视频生成。同一个动力学算子、同样的监督，只换 S₀ 的来源：H3 hidden state、VAE latent、RGB、V-JEPA 2。指标是刚体质心轨迹在未来 68 帧的平均误差（ade68，单位 token，1 token = 32 像素）。数据 677 段 NVIDIA 仿真片段。</p>
+  <figure>
+    <div class="bars" role="img" aria-label="E0 第一轮分布内 ade68：H3 2.22，VAE 2.40，RGB 2.97，不动 5.39，匀速外推 11.00">
+      <span>H3 hidden state</span><span class="bar h" style="width:20.2%"></span><span class="v">2.20–2.24</span>
+      <span>VAE latent</span><span class="bar" style="width:21.8%"></span><span class="v">2.33–2.47</span>
+      <span>RGB</span><span class="bar" style="width:27%"></span><span class="v">2.76–3.17</span>
+      <span>预测“不动”</span><span class="bar" style="width:49%"></span><span class="v">5.39</span>
+      <span>匀速外推</span><span class="bar" style="width:100%"></span><span class="v">11.00</span>
+    </div>
+    <figcaption>分布内测试集，ade68（token，越低越好）。范围是三种变体的最小到最大值。第一轮：按刚体加权、单个种子。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <thead><tr><th>测试条件</th><th class="n">H3</th><th class="n">VAE</th><th class="n">不动</th></tr></thead>
+    <tbody>
+      <tr><td>第 16 帧静止、之后才动的物体</td><td class="n">1.50–1.54</td><td class="n">1.71–1.84</td><td class="n">2.40</td></tr>
+      <tr><td>留出场景 billiards（训练没见过）</td><td class="n">2.92–2.98</td><td class="n">3.67–3.73</td><td class="n">3.75</td></tr>
+      <tr><td>留出场景 wrecking_ball</td><td class="n">4.03–4.13</td><td class="n muted">未列</td><td class="n">4.79</td></tr>
+      <tr><td>留出每个场景最快的四分之一</td><td class="n">2.06–2.20</td><td class="n muted">未列</td><td class="n">3.06</td></tr>
+    </tbody>
+  </table></div>
+  <p>目前能说的：</p>
+  <ul>
+    <li>H3 hidden state 作为初始状态，在分布内和三种分布外条件下都好于 VAE 和 RGB，差距在分布外更大（billiards 上 VAE 基本等于“不动”，H3 仍有效）。</li>
+    <li>v1、v2、v3 之间的差距不超过 0.04，<strong>分不出来</strong>。“共享递归转移比一次性预测好”这个假设目前没有证据支持。</li>
+    <li>匀速外推比“不动”还差一倍，说明这批数据里碰撞和停止很多，能不能预测事件是关键。</li>
+  </ul>
+  <div class="note"><strong>这些数字还不稳。</strong>单个种子；按刚体加权会让一个有 185 个物体的场景占掉约 60% 的权重。第二轮改成按片段加权、3 个种子、加 V-JEPA，正在排队。V-JEPA 已经跑完（新口径下 2.10–2.15，“不动”是 3.44），但同口径的 H3 数字还没出，现在不能比较。</div>
+
+  <h3>R1：状态注入 H3 后，去噪有没有变准 <span class="pill run">排队中</span></h3>
+  <p>把 E0 的模块接到 Render 上联合训练 3000 步。评测暂时不采样视频，而是比较留出片段上的 flow-matching 误差（σ = 0.6 / 0.9 / 0.98，分全部 token、运动 token、静止 token），各组用同样的片段和噪声做配对比较。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>组</th><th>内容</th><th>回答什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">base</td><td>原始 H3，不训练</td><td>起点</td></tr>
+      <tr><td class="k">ctrl</td><td>有适配器和 Extract，但状态不演化（始终是 S₀）</td><td>收益是不是只来自“多了参数、在这批数据上微调”</td></tr>
+      <tr><td class="k">gtd</td><td>位移用仿真真值</td><td>Evolve 完美时 Render 能得到多少</td></tr>
+      <tr class="hl"><td class="k">lpd-v1 / v2 / v3</td><td>Extract + Evolve + Render 联合训练</td><td>方法本身；三种变体对比</td></tr>
+      <tr><td class="k">lpd-v3-frz</td><td>E、F 用 E0 的权重并冻结</td><td>联合训练是否必要</td></tr>
+      <tr><td class="k">lpd-v3-free</td><td>不加状态损失，从头训</td><td>物理监督是否必要，还是随便一个隐变量就行</td></tr>
+    </tbody>
+  </table></div>
+  <p>每个训练过的组还会用<em>别的片段</em>的状态再测一遍。如果模型真的在用状态，换掉之后误差必须变大。</p>
+  <p>判读标准：<code>lpd</code> 要在运动 token 上同时好于 <code>base</code> 和 <code>ctrl</code>，并且离 <code>gtd</code> 不远，才算“演化出来的状态帮到了生成”。</p>
+
+  <h3>之后的步骤 <span class="pill todo">未开始</span></h3>
+  <ol>
+    <li>真正采样生成视频（30 步去噪），在生成结果上测运动：和仿真真值比轨迹，分“事件之前”和“事件之后”两类误差。</li>
+    <li>加路径一致性损失，看 v2 / v3 的长时程外推是否改善。</li>
+    <li>在 Physics-IQ Verified 和 WISA 上评测。这两套没有刚体真值，状态监督要换成光流标签或者不用。</li>
+  </ol>
+</section>
+
+<section>
+  <h2>六、待办：Evolve 要改的地方</h2>
+  <h3>现在的 Evolve 有什么问题</h3>
+  <ul>
+    <li>它是确定性回归，学到的是条件均值。未来有多种可能时，输出是各种可能的平均，表现为“动得太少”。</li>
+    <li>迹象：留出 billiards 时预测速度只有真值的约 0.3 倍；留出 wrecking_ball 时被触发的物体基本没动。这只是迹象，还没有直接验证是均值塌缩。</li>
+    <li>状态滚完就固定，不会被去噪过程修正。</li>
+  </ul>
+  <h3>按顺序做</h3>
+  <ol>
+    <li><strong>R1 先跑完。</strong>关键看 <code>gtd</code>（判断问题在 Render 还是 Evolve）和 <code>lpd-v3-free</code>（判断没有真值时状态还有没有用）。</li>
+    <li><strong>Evolve 改成生成式。</strong>状态轨迹用 flow matching 采样，条件是 S₀ 和 G，有自己的噪声变量，和视频的 <span class="tau">τ</span> 独立；Render 不用改。要守住三条：状态多步采样，不取多个样本的平均；一次生成只采一条状态轨迹，H3 全程读同一条；评测加 best-of-K 误差、速度比、样本间离散度（ade68 本身奖励均值）。</li>
+    <li><strong>补 WISA 需要的三处。</strong>监督可替换（点跟踪或光流伪标签，或只用 FM 损失，按样本屏蔽损失项）；新内容通道（液体、烟、燃烧、相变不是“搬运”，p、u 解释不了的部分交还给 H3；相机运动和物体运动分开）；多解性（靠生成式 Evolve）。目前能承诺的是设计不锁死在刚体仿真上，不是保证 WISA 上有效。</li>
+    <li><strong>把状态放进去噪循环。</strong>每个去噪步重新读或修正状态，或者状态和视频联合去噪，让状态和画面互相修正。这一项是用户明确要求的重点。代价是 <span class="t">t</span> 和 <span class="tau">τ</span> 不再完全分开，和最初提案的前提相反，所以要和“状态滚一次就固定”的版本做对照。具体方案还没定。</li>
+  </ol>
+</section>
+
+<section>
+  <h2>七、现在最大的不确定点</h2>
+  <ul>
+    <li><strong>递归有没有用。</strong>E0 第一轮里三种变体打平。如果第二轮和 R1 里仍然打平，“Evolve 必须是共享转移”这条主张就要改，方法会退化成“从 hidden state 预测一条运动轨迹再喂回去”。</li>
+    <li><strong>状态预测的误差够不够小。</strong>最好的 ade68 约 2.2 token（约 70 像素，672 × 384 的画面）。这个精度的状态喂给 H3 是帮忙还是添乱，要看 R1 里 <code>lpd</code> 和 <code>gtd</code> 的差距。</li>
+    <li><strong>FM 误差不等于视频质量。</strong>R1 的指标是代理指标。它变好是必要条件，但最终要看采样出来的视频。</li>
+    <li><strong>数据规模。</strong>677 段、9 类场景。分布外结论只基于留出一个场景，样本很少。</li>
+  </ul>
+</section>
+</main>

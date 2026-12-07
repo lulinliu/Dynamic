@@ -1,0 +1,1858 @@
+{
+ "rows": [
+  {
+   "id": "r01",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "H3 hidden state",
+   "low": 2.2,
+   "high": 2.24,
+   "note": "三种变体的范围"
+  },
+  {
+   "id": "r02",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "VAE latent",
+   "low": 2.33,
+   "high": 2.47,
+   "note": ""
+  },
+  {
+   "id": "r03",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "RGB",
+   "low": 2.76,
+   "high": 3.17,
+   "note": ""
+  },
+  {
+   "id": "r04",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "只给真值运动历史",
+   "low": 2.12,
+   "high": 2.16,
+   "note": "没有图像和场景，不是上界"
+  },
+  {
+   "id": "r05",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "预测不动",
+   "low": 5.39,
+   "high": 5.39,
+   "note": ""
+  },
+  {
+   "id": "r06",
+   "milestone": "M0",
+   "setting": "分布内",
+   "arm": "匀速外推",
+   "low": 11.0,
+   "high": 11.0,
+   "note": ""
+  },
+  {
+   "id": "r07",
+   "milestone": "M0",
+   "setting": "被触发的物体",
+   "arm": "H3 hidden state",
+   "low": 1.5,
+   "high": 1.54,
+   "note": "第 16 帧静止、之后才动"
+  },
+  {
+   "id": "r08",
+   "milestone": "M0",
+   "setting": "被触发的物体",
+   "arm": "VAE latent",
+   "low": 1.71,
+   "high": 1.84,
+   "note": ""
+  },
+  {
+   "id": "r09",
+   "milestone": "M0",
+   "setting": "被触发的物体",
+   "arm": "RGB",
+   "low": 2.07,
+   "high": 2.37,
+   "note": ""
+  },
+  {
+   "id": "r10",
+   "milestone": "M0",
+   "setting": "被触发的物体",
+   "arm": "预测不动",
+   "low": 2.4,
+   "high": 2.4,
+   "note": ""
+  },
+  {
+   "id": "r11",
+   "milestone": "M0",
+   "setting": "留出场景 billiards",
+   "arm": "H3 hidden state",
+   "low": 2.92,
+   "high": 2.98,
+   "note": "预测速度约为真值的 0.3 倍"
+  },
+  {
+   "id": "r12",
+   "milestone": "M0",
+   "setting": "留出场景 billiards",
+   "arm": "VAE latent",
+   "low": 3.67,
+   "high": 3.73,
+   "note": ""
+  },
+  {
+   "id": "r13",
+   "milestone": "M0",
+   "setting": "留出场景 billiards",
+   "arm": "预测不动",
+   "low": 3.75,
+   "high": 3.75,
+   "note": ""
+  },
+  {
+   "id": "r14",
+   "milestone": "M0",
+   "setting": "留出场景 wrecking_ball",
+   "arm": "H3 hidden state",
+   "low": 4.03,
+   "high": 4.13,
+   "note": "被触发的物体约等于不动"
+  },
+  {
+   "id": "r15",
+   "milestone": "M0",
+   "setting": "留出场景 wrecking_ball",
+   "arm": "预测不动",
+   "low": 4.79,
+   "high": 4.79,
+   "note": ""
+  },
+  {
+   "id": "r16",
+   "milestone": "M0",
+   "setting": "留出最快的四分之一",
+   "arm": "H3 hidden state",
+   "low": 2.06,
+   "high": 2.2,
+   "note": ""
+  },
+  {
+   "id": "r17",
+   "milestone": "M0",
+   "setting": "留出最快的四分之一",
+   "arm": "预测不动",
+   "low": 3.06,
+   "high": 3.06,
+   "note": ""
+  },
+  {
+   "id": "r18",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "V-JEPA 2",
+   "low": 2.1,
+   "high": 2.15,
+   "note": "3 种子 × 3 变体，共 9 个 run"
+  },
+  {
+   "id": "r19",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "预测不动",
+   "low": 3.44,
+   "high": 3.44,
+   "note": ""
+  },
+  {
+   "id": "r20",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "匀速外推",
+   "low": 11.87,
+   "high": 11.87,
+   "note": ""
+  },
+  {
+   "id": "r21",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "仿真器真值状态",
+   "low": 1.95,
+   "high": 2.08,
+   "note": "三种变体，单种子"
+  },
+  {
+   "id": "r22",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "H3 hidden state",
+   "low": 2.12,
+   "high": 2.16,
+   "note": "三种变体，单种子"
+  },
+  {
+   "id": "r23",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "H3 + 上下文观测运动",
+   "low": 2.06,
+   "high": 2.08,
+   "note": "参考线，两种变体"
+  },
+  {
+   "id": "r24",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "VAE",
+   "low": 2.4,
+   "high": 2.65,
+   "note": "三种变体"
+  },
+  {
+   "id": "r25",
+   "milestone": "M1",
+   "setting": "分布内（按片段平均）",
+   "arm": "RGB",
+   "low": 2.83,
+   "high": 2.99,
+   "note": "三种变体"
+  },
+  {
+   "id": "r26",
+   "milestone": "M1",
+   "setting": "留出 billiards",
+   "arm": "H3 hidden state",
+   "low": 2.98,
+   "high": 3.09,
+   "note": "不动 3.91"
+  },
+  {
+   "id": "r27",
+   "milestone": "M1",
+   "setting": "留出 billiards",
+   "arm": "VAE",
+   "low": 3.6,
+   "high": 3.76,
+   "note": ""
+  },
+  {
+   "id": "r28",
+   "milestone": "M1",
+   "setting": "留出 wrecking_ball",
+   "arm": "H3 hidden state",
+   "low": 4.28,
+   "high": 4.46,
+   "note": "不动 5.07"
+  },
+  {
+   "id": "r29",
+   "milestone": "M1",
+   "setting": "留出 wrecking_ball",
+   "arm": "VAE",
+   "low": 4.59,
+   "high": 4.74,
+   "note": ""
+  },
+  {
+   "id": "r30",
+   "milestone": "M5",
+   "setting": "分布内（按片段平均）",
+   "arm": "生成式 Evolve：采一个样本",
+   "low": 2.15,
+   "high": 2.15,
+   "note": "整条轨迹一次去噪"
+  },
+  {
+   "id": "r31",
+   "milestone": "M5",
+   "setting": "分布内（按片段平均）",
+   "arm": "生成式 Evolve：8 个里事后挑最好",
+   "low": 2.11,
+   "high": 2.11,
+   "note": ""
+  },
+  {
+   "id": "r32",
+   "milestone": "M5",
+   "setting": "分布内（按片段平均）",
+   "arm": "确定性 Evolve（v2）",
+   "low": 2.12,
+   "high": 2.12,
+   "note": ""
+  },
+  {
+   "id": "r33",
+   "milestone": "M2",
+   "setting": "运动 token 去噪误差相对 H3（%，σ=0.98）",
+   "arm": "交叉注意力，无运动信息",
+   "low": -18.6,
+   "high": -18.6,
+   "note": "±2.8"
+  },
+  {
+   "id": "r34",
+   "milestone": "M2",
+   "setting": "运动 token 去噪误差相对 H3（%，σ=0.98）",
+   "arm": "交叉注意力，真值位移",
+   "low": -19.0,
+   "high": -19.0,
+   "note": "±3.0"
+  },
+  {
+   "id": "r35",
+   "milestone": "M6",
+   "setting": "运动 token 去噪误差相对 H3（%，σ=0.98）",
+   "arm": "splat，无运动信息",
+   "low": -19.0,
+   "high": -19.0,
+   "note": "±3.0"
+  },
+  {
+   "id": "r36",
+   "milestone": "M6",
+   "setting": "运动 token 去噪误差相对 H3（%，σ=0.98）",
+   "arm": "splat，真值位移",
+   "low": -29.8,
+   "high": -29.8,
+   "note": "±3.4"
+  },
+  {
+   "id": "r37",
+   "milestone": "M6",
+   "setting": "运动 token 去噪误差相对 H3（%，σ=0.98）",
+   "arm": "splat，别的片段的状态",
+   "low": -11.9,
+   "high": -11.9,
+   "note": "±2.7"
+  },
+  {
+   "id": "r38",
+   "milestone": "M1",
+   "setting": "学习曲线：分布内状态误差",
+   "arm": "65 段（12.5%）",
+   "low": 2.7,
+   "high": 2.7,
+   "note": "H3 hidden state，v2"
+  },
+  {
+   "id": "r39",
+   "milestone": "M1",
+   "setting": "学习曲线：分布内状态误差",
+   "arm": "130 段（25%）",
+   "low": 2.47,
+   "high": 2.47,
+   "note": "H3 hidden state，v2"
+  },
+  {
+   "id": "r40",
+   "milestone": "M1",
+   "setting": "学习曲线：分布内状态误差",
+   "arm": "260 段（50%）",
+   "low": 2.25,
+   "high": 2.25,
+   "note": "H3 hidden state，v2"
+  },
+  {
+   "id": "r41",
+   "milestone": "M1",
+   "setting": "学习曲线：分布内状态误差",
+   "arm": "521 段（全部）",
+   "low": 2.12,
+   "high": 2.12,
+   "note": "H3 hidden state，v2"
+  },
+  {
+   "id": "r42",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "未改动的 H3",
+   "low": 5.0,
+   "high": 5.0,
+   "note": ""
+  },
+  {
+   "id": "r43",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "splat，无运动信息",
+   "low": 4.32,
+   "high": 4.32,
+   "note": ""
+  },
+  {
+   "id": "r44",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "splat，真值状态",
+   "low": 3.91,
+   "high": 3.91,
+   "note": "配对差 −0.42 ± 0.11"
+  },
+  {
+   "id": "r45",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "splat，预测状态",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "状态误差 2.14"
+  },
+  {
+   "id": "r46",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "交叉注意力，真值状态",
+   "low": 4.28,
+   "high": 4.28,
+   "note": ""
+  },
+  {
+   "id": "r47",
+   "milestone": "M4",
+   "setting": "生成视频的物体轨迹误差（token）",
+   "arm": "真实视频（测量下限）",
+   "low": 3.64,
+   "high": 3.64,
+   "note": ""
+  },
+  {
+   "id": "r48",
+   "milestone": "M4",
+   "setting": "生成视频的运动方向余弦",
+   "arm": "未改动的 H3",
+   "low": 0.47,
+   "high": 0.47,
+   "note": ""
+  },
+  {
+   "id": "r49",
+   "milestone": "M4",
+   "setting": "生成视频的运动方向余弦",
+   "arm": "splat，无运动信息",
+   "low": 0.67,
+   "high": 0.67,
+   "note": ""
+  },
+  {
+   "id": "r50",
+   "milestone": "M4",
+   "setting": "生成视频的运动方向余弦",
+   "arm": "splat，真值状态",
+   "low": 0.74,
+   "high": 0.74,
+   "note": ""
+  },
+  {
+   "id": "r51",
+   "milestone": "M4",
+   "setting": "生成视频的运动方向余弦",
+   "arm": "splat，预测状态",
+   "low": 0.69,
+   "high": 0.69,
+   "note": ""
+  },
+  {
+   "id": "r52",
+   "milestone": "M4",
+   "setting": "生成视频的运动方向余弦",
+   "arm": "真实视频（测量上限）",
+   "low": 0.87,
+   "high": 0.87,
+   "note": ""
+  },
+  {
+   "id": "r53",
+   "milestone": "M4",
+   "setting": "改动状态后物体走的路程（相对原状态的倍数）",
+   "arm": "splat，位移乘 0（应为 0）",
+   "low": 0.5,
+   "high": 0.5,
+   "note": "24 段"
+  },
+  {
+   "id": "r54",
+   "milestone": "M4",
+   "setting": "改动状态后物体走的路程（相对原状态的倍数）",
+   "arm": "splat，位移乘 1.5（应为 1.5）",
+   "low": 1.02,
+   "high": 1.02,
+   "note": "24 段"
+  },
+  {
+   "id": "r55",
+   "milestone": "M4",
+   "setting": "改动状态后物体走的路程（相对原状态的倍数）",
+   "arm": "交叉注意力，位移乘 0",
+   "low": 1.0,
+   "high": 1.0,
+   "note": "24 段"
+  },
+  {
+   "id": "r56",
+   "milestone": "M4",
+   "setting": "改动状态后物体走的路程（相对原状态的倍数）",
+   "arm": "交叉注意力，位移乘 1.5",
+   "low": 1.0,
+   "high": 1.0,
+   "note": "24 段"
+  },
+  {
+   "id": "r57",
+   "milestone": "M7",
+   "setting": "去噪循环内的状态误差",
+   "arm": "不读 H3",
+   "low": 2.125,
+   "high": 2.125,
+   "note": ""
+  },
+  {
+   "id": "r58",
+   "milestone": "M7",
+   "setting": "去噪循环内的状态误差",
+   "arm": "读带噪未来帧的 H3 hidden state",
+   "low": 2.124,
+   "high": 2.124,
+   "note": ""
+  },
+  {
+   "id": "r59",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "真值状态",
+   "low": 3.91,
+   "high": 3.91,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r60",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "混入 25% 预测",
+   "low": 4.1,
+   "high": 4.1,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r61",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "混入 50% 预测",
+   "low": 4.05,
+   "high": 4.05,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r62",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "混入 75% 预测",
+   "low": 4.19,
+   "high": 4.19,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r63",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "预测状态",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r64",
+   "milestone": "M4",
+   "setting": "状态要多准：物体轨迹误差（token）",
+   "arm": "无运动信息",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "splat，Render 用真值状态训练"
+  },
+  {
+   "id": "r65",
+   "milestone": "M6",
+   "setting": "真值状态相对无运动对照的增益（%，σ=0.98）",
+   "arm": "交叉注意力",
+   "low": -0.5,
+   "high": -0.5,
+   "note": "±0.7（M2）"
+  },
+  {
+   "id": "r66",
+   "milestone": "M6",
+   "setting": "真值状态相对无运动对照的增益（%，σ=0.98）",
+   "arm": "序列内 token",
+   "low": -8.0,
+   "high": -8.0,
+   "note": "±2.4"
+  },
+  {
+   "id": "r67",
+   "milestone": "M6",
+   "setting": "真值状态相对无运动对照的增益（%，σ=0.98）",
+   "arm": "splat",
+   "low": -13.3,
+   "high": -13.3,
+   "note": "±1.8"
+  },
+  {
+   "id": "r68",
+   "milestone": "M4",
+   "setting": "状态误差分解：物体轨迹误差（token）",
+   "arm": "真值状态",
+   "low": 3.91,
+   "high": 3.91,
+   "note": "splat，无运动信息 4.32"
+  },
+  {
+   "id": "r69",
+   "milestone": "M4",
+   "setting": "状态误差分解：物体轨迹误差（token）",
+   "arm": "运动物体用真值，背景用预测",
+   "low": 4.06,
+   "high": 4.06,
+   "note": "splat，无运动信息 4.32"
+  },
+  {
+   "id": "r70",
+   "milestone": "M4",
+   "setting": "状态误差分解：物体轨迹误差（token）",
+   "arm": "背景用真值，运动物体用预测",
+   "low": 4.19,
+   "high": 4.19,
+   "note": "splat，无运动信息 4.32"
+  },
+  {
+   "id": "r71",
+   "milestone": "M4",
+   "setting": "状态误差分解：物体轨迹误差（token）",
+   "arm": "全部用预测",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "splat，无运动信息 4.32"
+  },
+  {
+   "id": "r72",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "真实视频自身（测量上限）",
+   "low": 3.64,
+   "high": 3.64,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r73",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "粗视频，质心场",
+   "low": 3.37,
+   "high": 3.37,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r74",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "粗视频，稠密场",
+   "low": 3.46,
+   "high": 3.46,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r75",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "搬运 + H3 补全，质心场 σ0.7",
+   "low": 3.75,
+   "high": 3.75,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r76",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "搬运 + H3 补全，稠密场 σ0.5",
+   "low": 4.1,
+   "high": 4.1,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r77",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "搬运 + H3 补全，稠密场 σ0.7",
+   "low": 4.13,
+   "high": 4.13,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r78",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "搬运 + H3 补全，稠密场 σ0.9",
+   "low": 4.49,
+   "high": 4.49,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r79",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "旧接口 splat（训练过）",
+   "low": 3.91,
+   "high": 3.91,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r80",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "无运动信息（训练过）",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r81",
+   "milestone": "M10",
+   "setting": "搬运 Render（真值状态，不训练）：物体轨迹误差（token）",
+   "arm": "H3 原样",
+   "low": 5.0,
+   "high": 5.0,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r82",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "粗视频，稠密场",
+   "low": 1.41,
+   "high": 1.41,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r83",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "搬运 + H3，稠密场 σ0.5",
+   "low": 1.38,
+   "high": 1.38,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r84",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "搬运 + H3，稠密场 σ0.7",
+   "low": 1.31,
+   "high": 1.31,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r85",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "搬运 + H3，稠密场 σ0.9",
+   "low": 1.06,
+   "high": 1.06,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r86",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "搬运 + H3，质心场 σ0.7",
+   "low": 1.06,
+   "high": 1.06,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r87",
+   "milestone": "M10",
+   "setting": "搬运 Render：位移乘 1.5 后物体路程的倍数",
+   "arm": "旧接口 splat",
+   "low": 1.02,
+   "high": 1.02,
+   "note": "完全跟随 = 1.5；粗视频本身 1.41；不理会 = 1"
+  },
+  {
+   "id": "r88",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场，空位放开",
+   "low": 3.72,
+   "high": 3.72,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r89",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场，空位锁背景",
+   "low": 3.47,
+   "high": 3.47,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r90",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "稠密场，空位放开",
+   "low": 4.16,
+   "high": 4.16,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r91",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "稠密场，空位锁背景",
+   "low": 3.63,
+   "high": 3.63,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r92",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场，σ0.5 放开",
+   "low": 3.64,
+   "high": 3.64,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r93",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场，σ0.9 放开",
+   "low": 4.22,
+   "high": 4.22,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r94",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场 + 读状态的适配器",
+   "low": 3.58,
+   "high": 3.58,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r95",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：物体轨迹误差（token）",
+   "arm": "质心场 + 不读状态的适配器",
+   "low": 3.62,
+   "high": 3.62,
+   "note": "越低越好；真实视频自身 3.64；旧接口 splat 3.91"
+  },
+  {
+   "id": "r96",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：丢失的运动物体占比",
+   "arm": "质心场，空位放开",
+   "low": 0.184,
+   "high": 0.184,
+   "note": "越低越好；真实视频自身 0.15；旧接口 splat 0.20"
+  },
+  {
+   "id": "r97",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：丢失的运动物体占比",
+   "arm": "质心场，空位锁背景",
+   "low": 0.08,
+   "high": 0.08,
+   "note": "越低越好；真实视频自身 0.15；旧接口 splat 0.20"
+  },
+  {
+   "id": "r98",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：丢失的运动物体占比",
+   "arm": "稠密场，空位放开",
+   "low": 0.282,
+   "high": 0.282,
+   "note": "越低越好；真实视频自身 0.15；旧接口 splat 0.20"
+  },
+  {
+   "id": "r99",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：丢失的运动物体占比",
+   "arm": "稠密场，空位锁背景",
+   "low": 0.171,
+   "high": 0.171,
+   "note": "越低越好；真实视频自身 0.15；旧接口 splat 0.20"
+  },
+  {
+   "id": "r100",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：丢失的运动物体占比",
+   "arm": "质心场 + 读状态的适配器",
+   "low": 0.16,
+   "high": 0.16,
+   "note": "越低越好；真实视频自身 0.15；旧接口 splat 0.20"
+  },
+  {
+   "id": "r101",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：PSNR（dB）",
+   "arm": "质心场，空位放开",
+   "low": 21.62,
+   "high": 21.62,
+   "note": "越高越好；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r102",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：PSNR（dB）",
+   "arm": "质心场，空位锁背景",
+   "low": 21.2,
+   "high": 21.2,
+   "note": "越高越好；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r103",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：PSNR（dB）",
+   "arm": "稠密场，空位锁背景",
+   "low": 20.84,
+   "high": 20.84,
+   "note": "越高越好；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r104",
+   "milestone": "M10",
+   "setting": "搬运 Render 第二批：PSNR（dB）",
+   "arm": "质心场 + 适配器",
+   "low": 22.27,
+   "high": 22.27,
+   "note": "越高越好；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r105",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "真值，空位放开",
+   "low": 3.722,
+   "high": 3.722,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r106",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "真值，空位锁到噪声 0.9",
+   "low": 3.636,
+   "high": 3.636,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r107",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "真值，空位锁到噪声 0.8",
+   "low": 3.513,
+   "high": 3.513,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r108",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "真值，空位锁到噪声 0.7",
+   "low": 3.47,
+   "high": 3.47,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r109",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "真值，锁背景 + 适配器",
+   "low": 3.403,
+   "high": 3.403,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r110",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "预测状态，粗视频",
+   "low": 3.961,
+   "high": 3.961,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r111",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：物体轨迹误差（token）",
+   "arm": "预测状态，成片",
+   "low": 4.041,
+   "high": 4.041,
+   "note": "越低越好；真实视频自身 3.64；H3 自己猜 4.32"
+  },
+  {
+   "id": "r112",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "真值，空位放开",
+   "low": 21.62,
+   "high": 21.62,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r113",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "真值，空位锁到噪声 0.9",
+   "low": 21.32,
+   "high": 21.32,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r114",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "真值，空位锁到噪声 0.8",
+   "low": 21.25,
+   "high": 21.25,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r115",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "真值，空位锁到噪声 0.7",
+   "low": 21.2,
+   "high": 21.2,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r116",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "真值，锁背景 + 适配器",
+   "low": 21.34,
+   "high": 21.34,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r117",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "预测状态，粗视频",
+   "low": 18.95,
+   "high": 18.95,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r118",
+   "milestone": "M10",
+   "setting": "搬运 Render 第三批：PSNR（dB）",
+   "arm": "预测状态，成片",
+   "low": 19.11,
+   "high": 19.11,
+   "note": "越高越好；H3 自己猜 23.3；旧接口 splat 23.8；H3 原样 19.0"
+  },
+  {
+   "id": "r119",
+   "milestone": "M10",
+   "setting": "预测状态诊断：物体轨迹误差（token）",
+   "arm": "预测状态（全部）",
+   "low": 3.961,
+   "high": 3.961,
+   "note": "越低越好；真值状态 3.37；H3 自己猜 4.32"
+  },
+  {
+   "id": "r120",
+   "milestone": "M10",
+   "setting": "预测状态诊断：物体轨迹误差（token）",
+   "arm": "只有运动处用预测",
+   "low": 4.022,
+   "high": 4.022,
+   "note": "越低越好；真值状态 3.37；H3 自己猜 4.32"
+  },
+  {
+   "id": "r121",
+   "milestone": "M10",
+   "setting": "预测状态诊断：物体轨迹误差（token）",
+   "arm": "只有其余处用预测",
+   "low": 3.366,
+   "high": 3.366,
+   "note": "越低越好；真值状态 3.37；H3 自己猜 4.32"
+  },
+  {
+   "id": "r122",
+   "milestone": "M10",
+   "setting": "预测状态诊断：物体轨迹误差（token）",
+   "arm": "滤掉 < 2 token 的位移",
+   "low": 3.989,
+   "high": 3.989,
+   "note": "越低越好；真值状态 3.37；H3 自己猜 4.32"
+  },
+  {
+   "id": "r123",
+   "milestone": "M10",
+   "setting": "预测状态诊断：物体轨迹误差（token）",
+   "arm": "预测状态 + 干净配置（成片）",
+   "low": 4.204,
+   "high": 4.204,
+   "note": "越低越好；真值状态 3.37；H3 自己猜 4.32"
+  },
+  {
+   "id": "r124",
+   "milestone": "M10",
+   "setting": "预测状态诊断：PSNR（dB）",
+   "arm": "预测状态（全部）",
+   "low": 18.95,
+   "high": 18.95,
+   "note": "越高越好；真值粗视频 20.6；H3 自己猜 23.3"
+  },
+  {
+   "id": "r125",
+   "milestone": "M10",
+   "setting": "预测状态诊断：PSNR（dB）",
+   "arm": "只有运动处用预测",
+   "low": 20.91,
+   "high": 20.91,
+   "note": "越高越好；真值粗视频 20.6；H3 自己猜 23.3"
+  },
+  {
+   "id": "r126",
+   "milestone": "M10",
+   "setting": "预测状态诊断：PSNR（dB）",
+   "arm": "只有其余处用预测",
+   "low": 19.22,
+   "high": 19.22,
+   "note": "越高越好；真值粗视频 20.6；H3 自己猜 23.3"
+  },
+  {
+   "id": "r127",
+   "milestone": "M10",
+   "setting": "预测状态诊断：PSNR（dB）",
+   "arm": "滤掉 < 2 token 的位移",
+   "low": 20.09,
+   "high": 20.09,
+   "note": "越高越好；真值粗视频 20.6；H3 自己猜 23.3"
+  },
+  {
+   "id": "r128",
+   "milestone": "M10",
+   "setting": "预测状态诊断：PSNR（dB）",
+   "arm": "预测状态 + 干净配置（成片）",
+   "low": 21.1,
+   "high": 21.1,
+   "note": "越高越好；真值粗视频 20.6；H3 自己猜 23.3"
+  },
+  {
+   "id": "r129",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "token 版（H3 特征）",
+   "low": 2.142,
+   "high": 2.142,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r130",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版（H3 特征）",
+   "low": 2.15,
+   "high": 2.15,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r131",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版，去掉物体间作用",
+   "low": 2.196,
+   "high": 2.196,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r132",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "token 版（只给运动学）",
+   "low": 1.948,
+   "high": 1.948,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r133",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版（只给运动学）",
+   "low": 1.968,
+   "high": 1.968,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r134",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版，训练集上的误差",
+   "low": 0.763,
+   "high": 0.763,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r135",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "token 版 + 观测运动",
+   "low": 2.08,
+   "high": 2.08,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r136",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版 + 观测运动",
+   "low": 1.968,
+   "high": 1.968,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r137",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版 + 观测运动，去掉物体间作用",
+   "low": 2.015,
+   "high": 2.015,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r138",
+   "milestone": "M11",
+   "setting": "状态预测误差：物体版对 token 版（token，越低越好）",
+   "arm": "物体版，只换学习率（对照）",
+   "low": 2.165,
+   "high": 2.165,
+   "note": "测试集，动态物体；完全不动 3.44"
+  },
+  {
+   "id": "r139",
+   "milestone": "M11",
+   "setting": "状态预测误差随训练片段数（物体版，token）",
+   "arm": "130 段",
+   "low": 2.413,
+   "high": 2.413,
+   "note": "测试集，动态物体；完全不动 3.44；每翻一倍降 0.1–0.2"
+  },
+  {
+   "id": "r140",
+   "milestone": "M11",
+   "setting": "状态预测误差随训练片段数（物体版，token）",
+   "arm": "260 段",
+   "low": 2.311,
+   "high": 2.311,
+   "note": "测试集，动态物体；完全不动 3.44；每翻一倍降 0.1–0.2"
+  },
+  {
+   "id": "r141",
+   "milestone": "M11",
+   "setting": "状态预测误差随训练片段数（物体版，token）",
+   "arm": "521 段",
+   "low": 2.15,
+   "high": 2.15,
+   "note": "测试集，动态物体；完全不动 3.44；每翻一倍降 0.1–0.2"
+  },
+  {
+   "id": "r142",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "H3 自己猜（无状态）",
+   "low": 4.32,
+   "high": 4.32,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r143",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "token 版预测状态",
+   "low": 4.204,
+   "high": 4.204,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r144",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "物体版预测状态",
+   "low": 3.994,
+   "high": 3.994,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r145",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "物体版 + 观测运动",
+   "low": 4.066,
+   "high": 4.066,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r146",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "真值状态",
+   "low": 3.622,
+   "high": 3.622,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r147",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "H3 自己猜（无状态）",
+   "low": 23.34,
+   "high": 23.34,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r148",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "token 版预测状态",
+   "low": 21.1,
+   "high": 21.1,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r149",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "物体版预测状态",
+   "low": 21.05,
+   "high": 21.05,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r150",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "物体版 + 观测运动",
+   "low": 21.16,
+   "high": 21.16,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r151",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "真值状态",
+   "low": 22.27,
+   "high": 22.27,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r152",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "token 版预测状态",
+   "low": 18.95,
+   "high": 18.95,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r153",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版预测状态",
+   "low": 19.96,
+   "high": 19.96,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r154",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版 + 观测运动",
+   "low": 20.09,
+   "high": 20.09,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r155",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "token 版预测，只放在真动处（用了真值）",
+   "low": 20.91,
+   "high": 20.91,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r156",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "真值状态",
+   "low": 20.56,
+   "high": 20.56,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r157",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版预测，只放在真动处（用了真值）",
+   "low": 20.59,
+   "high": 20.59,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r158",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版预测，< 0.5 token 的按不动",
+   "low": 20.0,
+   "high": 20.0,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r159",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版预测，< 1 token 的按不动",
+   "low": 20.31,
+   "high": 20.31,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r160",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：粗视频 PSNR（dB）",
+   "arm": "物体版预测，< 2 token 的按不动",
+   "low": 20.7,
+   "high": 20.7,
+   "note": "越高越好；我预期物体版约 20.9，实际 19.96"
+  },
+  {
+   "id": "r161",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片的物体轨迹误差（token）",
+   "arm": "物体版预测 + 2 token 阈值",
+   "low": 4.012,
+   "high": 4.012,
+   "note": "越低越好；真实视频自身 3.64"
+  },
+  {
+   "id": "r162",
+   "milestone": "M11",
+   "setting": "物体版状态接 Render：成片 PSNR（dB）",
+   "arm": "物体版预测 + 2 token 阈值",
+   "low": 21.41,
+   "high": 21.41,
+   "note": "越高越好；位置放错会被罚两次，所以主要反映状态误差"
+  },
+  {
+   "id": "r163",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "只用 block 39",
+   "low": 2.133,
+   "high": 2.133,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r164",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "三层，全局权重（基线）",
+   "low": 2.142,
+   "high": 2.142,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r165",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "四层，全局权重",
+   "low": 2.104,
+   "high": 2.104,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r166",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "四层，逐位置选",
+   "low": 2.113,
+   "high": 2.113,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r167",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "三层，逐位置选",
+   "low": 2.144,
+   "high": 2.144,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r168",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "物体版基线（三层，全局权重）",
+   "low": 1.968,
+   "high": 1.968,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r169",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "物体版，四层逐位置选",
+   "low": 2.007,
+   "high": 2.007,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r170",
+   "milestone": "M12",
+   "setting": "选层：状态预测误差（token，越低越好）",
+   "arm": "物体版，三层逐位置选",
+   "low": 2.003,
+   "high": 2.003,
+   "note": "测试集，动态物体；完全不动 3.44；比基线低 0.1 以上才算有效"
+  },
+  {
+   "id": "r171",
+   "milestone": "M12",
+   "setting": "选层：最深一层（block 39）的权重",
+   "arm": "之后会动的物体",
+   "low": 0.605,
+   "high": 0.605,
+   "note": "四层逐位置选，最后一个上下文帧；四层均匀是 0.25"
+  },
+  {
+   "id": "r172",
+   "milestone": "M12",
+   "setting": "选层：最深一层（block 39）的权重",
+   "arm": "静止物体",
+   "low": 0.601,
+   "high": 0.601,
+   "note": "四层逐位置选，最后一个上下文帧；四层均匀是 0.25"
+  },
+  {
+   "id": "r173",
+   "milestone": "M12",
+   "setting": "选层：最深一层（block 39）的权重",
+   "arm": "背景",
+   "low": 0.213,
+   "high": 0.213,
+   "note": "四层逐位置选，最后一个上下文帧；四层均匀是 0.25"
+  },
+  {
+   "id": "r174",
+   "milestone": "M13",
+   "setting": "多相机：状态预测误差（只看运动学，越低越好）",
+   "arm": "1 个相机（521 段）",
+   "low": 2.008,
+   "high": 2.008,
+   "note": "测试集 73 段，动态物体；不动 3.44"
+  },
+  {
+   "id": "r175",
+   "milestone": "M13",
+   "setting": "多相机：状态预测误差（只看运动学，越低越好）",
+   "arm": "2 个相机",
+   "low": 1.891,
+   "high": 1.891,
+   "note": "同一批事件多一个视角"
+  },
+  {
+   "id": "r176",
+   "milestone": "M13",
+   "setting": "多相机：状态预测误差（只看运动学，越低越好）",
+   "arm": "4 个相机",
+   "low": 1.795,
+   "high": 1.795,
+   "note": "训练集误差 0.68 → 1.20"
+  },
+  {
+   "id": "r177",
+   "milestone": "M13",
+   "setting": "三维状态：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "二维基线",
+   "low": 1.968,
+   "high": 1.968,
+   "note": "复现 1.963"
+  },
+  {
+   "id": "r178",
+   "milestone": "M13",
+   "setting": "三维状态：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "三维完整（监督深度 + 重力向量）",
+   "low": 2.073,
+   "high": 2.073,
+   "note": "预期 1.85–2.05；≤ 1.87 才算有效"
+  },
+  {
+   "id": "r179",
+   "milestone": "M13",
+   "setting": "三维状态：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "三维，不监督深度",
+   "low": 1.962,
+   "high": 1.962,
+   "note": "等价于二维"
+  },
+  {
+   "id": "r180",
+   "milestone": "M13",
+   "setting": "三维状态：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "三维，第 16 帧给真深度",
+   "low": 2.037,
+   "high": 2.037,
+   "note": "缺的不是深度"
+  },
+  {
+   "id": "r181",
+   "milestone": "M13",
+   "setting": "三维状态：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "三维，去掉重力向量",
+   "low": 2.07,
+   "high": 2.07,
+   "note": ""
+  },
+  {
+   "id": "r182",
+   "milestone": "M13",
+   "setting": "WISA 测试集误差（23 段，token，越低越好）",
+   "arm": "不动",
+   "low": 0.579,
+   "high": 0.579,
+   "note": "WISA 的运动幅度远小于 NVIDIA"
+  },
+  {
+   "id": "r183",
+   "milestone": "M13",
+   "setting": "WISA 测试集误差（23 段，token，越低越好）",
+   "arm": "只用 NVIDIA 训练（零样本）",
+   "low": 1.037,
+   "high": 1.037,
+   "note": "动得太多：速度比 2.9"
+  },
+  {
+   "id": "r184",
+   "milestone": "M13",
+   "setting": "WISA 测试集误差（23 段，token，越低越好）",
+   "arm": "NVIDIA + WISA 混合",
+   "low": 0.507,
+   "high": 0.507,
+   "note": "方向余弦 0.25"
+  },
+  {
+   "id": "r185",
+   "milestone": "M13",
+   "setting": "WISA 测试集误差（23 段，token，越低越好）",
+   "arm": "只用 WISA 训练（119 段）",
+   "low": 0.506,
+   "high": 0.506,
+   "note": "方向余弦 0.51"
+  },
+  {
+   "id": "r186",
+   "milestone": "M13",
+   "setting": "混合训练对 NVIDIA 的影响（NVIDIA 测试误差）",
+   "arm": "只用 NVIDIA",
+   "low": 1.963,
+   "high": 1.963,
+   "note": ""
+  },
+  {
+   "id": "r187",
+   "milestone": "M13",
+   "setting": "混合训练对 NVIDIA 的影响（NVIDIA 测试误差）",
+   "arm": "NVIDIA + WISA",
+   "low": 1.973,
+   "high": 1.973,
+   "note": "不受影响"
+  },
+  {
+   "id": "r188",
+   "milestone": "M13",
+   "setting": "混合训练对 NVIDIA 的影响（NVIDIA 测试误差）",
+   "arm": "只用 WISA",
+   "low": 3.233,
+   "high": 3.233,
+   "note": "接近不动（3.44）"
+  },
+  {
+   "id": "r189",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（只看运动学，越低越好）",
+   "arm": "1 shard × 1 相机（521 个视角）",
+   "low": 2.008,
+   "high": 2.008,
+   "note": "训练集误差 0.68"
+  },
+  {
+   "id": "r190",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（只看运动学，越低越好）",
+   "arm": "1 shard × 4 相机（2,084）",
+   "low": 1.795,
+   "high": 1.795,
+   "note": "训练集误差 1.20"
+  },
+  {
+   "id": "r191",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（只看运动学，越低越好）",
+   "arm": "4 shard × 1 相机（3,221）",
+   "low": 1.684,
+   "high": 1.684,
+   "note": "预期 1.60–1.80"
+  },
+  {
+   "id": "r192",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（只看运动学，越低越好）",
+   "arm": "4 shard × 4 相机（12,881）",
+   "low": 1.604,
+   "high": 1.604,
+   "note": "预期 1.45–1.70；训练集误差 1.28，基本不再记忆"
+  },
+  {
+   "id": "r193",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（只看运动学，越低越好）",
+   "arm": "4 shard × 4 相机，16000 步",
+   "low": 1.633,
+   "high": 1.633,
+   "note": "步数加倍没有用"
+  },
+  {
+   "id": "r194",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "1 shard（521 段）",
+   "low": 1.968,
+   "high": 1.968,
+   "note": "训练集误差 0.48"
+  },
+  {
+   "id": "r195",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "4 shard（3,221 段）",
+   "low": 1.762,
+   "high": 1.762,
+   "note": "预期 1.60–1.80；训练集误差 1.01，仍在记忆"
+  },
+  {
+   "id": "r196",
+   "milestone": "M13",
+   "setting": "数据量：状态预测误差（H3 特征 + 观测运动，越低越好）",
+   "arm": "4 shard + WISA 119 段",
+   "low": 1.771,
+   "high": 1.771,
+   "note": "WISA 测试 0.515（不动 0.579）"
+  },
+  {
+   "id": "r197",
+   "milestone": "M13",
+   "setting": "4 个 shard 上的三维状态（H3 特征，越低越好）",
+   "arm": "二维",
+   "low": 1.762,
+   "high": 1.762,
+   "note": ""
+  },
+  {
+   "id": "r198",
+   "milestone": "M13",
+   "setting": "4 个 shard 上的三维状态（H3 特征，越低越好）",
+   "arm": "三维（监督深度 + 重力向量）",
+   "low": 1.799,
+   "high": 1.799,
+   "note": "深度中位误差 6%；在噪声内，没有增益"
+  },
+  {
+   "id": "r199",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "不带状态（ctrl）",
+   "low": 4.324,
+   "high": 4.324,
+   "note": "PSNR 23.3"
+  },
+  {
+   "id": "r200",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "原状态模型（状态误差 1.97）",
+   "low": 4.089,
+   "high": 4.089,
+   "note": "PSNR 21.3"
+  },
+  {
+   "id": "r201",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "4 个 shard（1.76）",
+   "low": 3.935,
+   "high": 3.935,
+   "note": "PSNR 21.5；预期 3.7–4.0"
+  },
+  {
+   "id": "r202",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "4 个 shard + WISA（1.77）",
+   "low": 3.991,
+   "high": 3.991,
+   "note": "PSNR 21.4"
+  },
+  {
+   "id": "r203",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "真值状态",
+   "low": 3.622,
+   "high": 3.622,
+   "note": "PSNR 22.3"
+  },
+  {
+   "id": "r204",
+   "milestone": "M13",
+   "setting": "成片的物体位置误差（73 段，token，越低越好；整块搬运）",
+   "arm": "真实视频（测量下限）",
+   "low": 3.641,
+   "high": 3.641,
+   "note": ""
+  },
+  {
+   "id": "r205",
+   "milestone": "M13",
+   "setting": "三维 + 4 个相机（只看运动学，越低越好）",
+   "arm": "二维",
+   "low": 1.604,
+   "high": 1.604,
+   "note": ""
+  },
+  {
+   "id": "r206",
+   "milestone": "M13",
+   "setting": "三维 + 4 个相机（只看运动学，越低越好）",
+   "arm": "三维，给真深度",
+   "low": 1.889,
+   "high": 1.889,
+   "note": "训练中途仍不稳；不给真深度的两次都发散，数字无效"
+  }
+ ]
+}

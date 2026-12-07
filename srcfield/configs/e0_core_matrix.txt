@@ -1,0 +1,3 @@
+id-h3ctx-v1   | --source h3ctx  --layers 19,29,39 --variant v1 --split id
+id-h3ctx-v2   | --source h3ctx  --layers 19,29,39 --variant v2 --split id
+id-h3ctx-v3   | --source h3ctx  --layers 19,29,39 --variant v3 --split id
