@@ -1,6 +1,7 @@
 # whitelist: only code and documents are versioned; data, models, runs, logs and credentials never are
 /*
 !/.gitignore
+!/README.md
 !/srcfield/
 !/probe_prep/
 /srcfield/logs/
