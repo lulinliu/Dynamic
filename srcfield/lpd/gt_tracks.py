@@ -7,6 +7,8 @@ Per clip of data/nvsynth/mt3sub (107 frames, 24 fps, 672 x 384, the selected cam
   P        (n_body, 107, 2) float32: the body's projected COM at every clip frame, in TOKEN units (x in [0, 21], y in [0, 12], 32 px tokens;
            token i spans [i, i + 1)). Projection = simgt_labels.py: the per-run refitted camera ('calib' of the simulator-GT label file),
            clip frame f = source frame SRC[f], cover-resize 683 x 384 + crop x 5..677. EXACT for the COM (perspective included).
+           SRC = the mapping the set declares (probe_prep/scripts/nvtime.py: legacy near24, or seq30 = consecutive source frames); it is
+           stored in every output (time_mode, src) and checked on every input.
   ok       (n_body, 107) bool: the COM is in front of the camera at that frame
   tok      (252,) int16: what the material inside each token AT THE LAST CONTEXT FRAME (16) does afterwards, from the label rows >= 4:
              -1 static for the whole clip (never labelled moving or unknown): target displacement 0
@@ -27,9 +29,16 @@ S_ = max(W / WR, H / HR); NW, NH = int(round(WR * S_)), int(round(HR * S_)); X0,
 REF, K0 = 16, 4; assert tf(K0) == REF
 
 
-def src_index(n_src=150):
-    dur = n_src / SFPS; t0 = max(0.0, (dur - (NF - 1) / FPS - 1e-3) / 2); ts = np.arange(n_src) / SFPS
-    return [int(np.argmin(np.abs(ts - (t0 + k / FPS)))) for k in range(NF)]
+sys.path.insert(0, DW + '/probe_prep/scripts'); import nvtime as NT       # THE clip-frame -> source-frame mapping; the set (SUB) declares which one (time.json)
+def src_index(n_src=150): return NT.src_index(SUB, n_src)
+
+
+def chk_cf(z, key, what):
+    """a label file must have been made with the mapping of this set: its 'cf' (source frames of the 32 content frames; files made before
+    2026-12-07 have none = legacy near24)"""
+    S = src_index(); files = z.files if hasattr(z, 'files') else list(z)
+    if key in files: assert [int(x) for x in z[key]] == [S[tf(k)] for k in range(NR + 1)], '%s was labelled with another time mapping than %s declares' % (what, SUB)
+    else: assert NT.mode_of(SUB) == 'near24', '%s has no content-frame record (a legacy near24 file) but %s declares %s' % (what, SUB, NT.mode_of(SUB))
 
 
 def project_tok(com, J):
@@ -67,7 +76,7 @@ def main_allcam():
     Row = (clip, camera). rank 0 = the camera of manifest.jsonl; its P / ok / tok are COPIED from gt.npz (so every score on rank-0 rows is the
     score on gt.npz), after checking that the recomputation from simgt_allcam agrees. rank 1.. = the other cameras in name order.
     'stems' holds the clip stem (repeated per camera), so the split of a row is the split of its clip."""
-    ref = np.load(OUT + '/gt.npz'); rst = [str(s) for s in ref['stems']]; rsc = [str(s) for s in ref['scene']]; rhd = ref['heldout']; RP, ROK, RT, roff = ref['P'], ref['ok'], ref['tok'], ref['off']
+    ref = np.load(OUT + '/gt.npz'); NT.check(SUB, ref, 'gt.npz'); rst = [str(s) for s in ref['stems']]; rsc = [str(s) for s in ref['scene']]; rhd = ref['heldout']; RP, ROK, RT, roff = ref['P'], ref['ok'], ref['tok'], ref['off']
     man = {}
     for l in open(SUB + '/manifest.jsonl'):
         r = json.loads(l); man[r['stem']] = r
@@ -76,7 +85,7 @@ def main_allcam():
     for i, stem in enumerate(rst):
         r = man[stem]; scene, run, selcam = r['scene'], r['run'], r['camera']; assert scene == rsc[i], (stem, scene, rsc[i])
         if scene not in phys: phys[scene] = np.load('%s/physics_%s.npz' % (META, scene))
-        za = np.load('%s/simgt_allcam/%s.npz' % (SUB, stem)); cams = sorted(set(k.split('|')[0] for k in za.files)); assert selcam in cams, (stem, selcam, cams)
+        za = np.load('%s/simgt_allcam/%s.npz' % (SUB, stem)); cams = sorted(set(k.split('|')[0] for k in za.files)); assert selcam in cams, (stem, selcam, cams); chk_cf(za, selcam + '|cf', 'simgt_allcam/' + stem)
         for rank, cam in enumerate([selcam] + [c for c in cams if c != selcam]):
             key = '%s|%s|com' % (run, cam)
             if key not in phys[scene].files: assert rank > 0, (stem, 'no physics for the selected camera'); qa['skip_no_physics'] += 1; continue
@@ -96,7 +105,7 @@ def main_allcam():
             q['rows'] += 1; q['bodies'] += len(P); q['in_frame'] += int(inf.sum()); q['moving'] += int((inf & (d > 0.25)).sum()); q['tok_body'] += int((tok >= 0).sum()); q['tok_unknown'] += int((tok == -2).sum())
     rk = np.array(rk, np.int8); assert int((rk == 0).sum()) == len(rst), (int((rk == 0).sum()), len(rst))
     np.savez_compressed(OUT + '/gt_allcam.tmp.npz', stems=np.array(st), scene=np.array(sc), heldout=np.array(hd), cam=np.array(cm), rank=rk, P=np.concatenate(Ps),
-                        ok=np.concatenate(oks), off=np.array(off, np.int64), tok=np.stack(toks))
+                        ok=np.concatenate(oks), off=np.array(off, np.int64), tok=np.stack(toks), **NT.stamp(SUB))
     os.replace(OUT + '/gt_allcam.tmp.npz', OUT + '/gt_allcam.npz')
     for k_, q in sorted(per.items()): print(k_, dict(q))
     print('selected camera, recomputed vs gt.npz: max |dP| %.5f token, differing tok entries %d of %d, differing ok entries %d' % (dpmax, tokdiff, len(rst) * NP_, qa['ok_diff']))
@@ -109,7 +118,7 @@ def main_depth(name):
     -> lpd/<name>_depth.npz: depth (total bodies, 107) float32 in the body order of <name>, off. For the 3D state (model_obj geom '3d'):
     with the token coordinates P it gives the body's 3D position in a pinhole frame. Checked: the bodies recomputed here are the bodies of
     <name> (same count, and the recomputed projection equals the stored P for the clip's own camera)."""
-    ref = np.load(OUT + '/' + name); rst = [str(s) for s in ref['stems']]; RP, ROK, roff = ref['P'], ref['ok'], ref['off']
+    ref = np.load(OUT + '/' + name); NT.check(SUB, ref, name); rst = [str(s) for s in ref['stems']]; RP, ROK, roff = ref['P'], ref['ok'], ref['off']
     cams = [str(c) for c in ref['cam']] if 'cam' in ref.files else None; man = {}
     for l in open(SUB + '/manifest.jsonl'):
         r = json.loads(l); man[r['stem']] = r
@@ -125,7 +134,7 @@ def main_depth(name):
         dep = (-c[..., 2]).astype(np.float32); okr = ROK[roff[i]:roff[i + 1]]; assert (dep[okr] > 0.05 - 1e-6).all(), (stem, float(dep[okr].min()))
         deps.append(dep); nfront += int(okr.sum()); ntot += okr.size
     dep = np.concatenate(deps); assert dep.shape == RP.shape[:2], (dep.shape, RP.shape); out = OUT + '/' + name[:-4] + '_depth'
-    np.savez_compressed(out + '.tmp.npz', depth=dep, off=roff); os.replace(out + '.tmp.npz', out + '.npz'); v = dep[ROK]
+    np.savez_compressed(out + '.tmp.npz', depth=dep, off=roff, **NT.stamp(SUB)); os.replace(out + '.tmp.npz', out + '.npz'); v = dep[ROK]
     print('own camera: recomputed vs stored max |dP| %.5f token' % dpmax)
     print('depth of bodies in front of the camera (m): min %.2f  p5 %.2f  median %.2f  p95 %.2f  max %.2f; in front %.4f of %d' % (
         float(v.min()), float(np.percentile(v, 5)), float(np.median(v)), float(np.percentile(v, 95)), float(v.max()), nfront / ntot, ntot))
@@ -149,8 +158,8 @@ def main():
         com = phys[scene][key].astype(np.float64)
         if com.shape[1] != 150 or not np.isfinite(com).all(): qa[scene]['bad_physics'] += 1; continue
         lp = '%s/labels_simgt/nvpool/labels/%s.npz' % (SUB, stem)
-        if os.path.exists(lp): z = np.load(lp)
-        else: za = np.load('%s/simgt_allcam/%s.npz' % (SUB, stem)); z = {k_: za[cam + '|' + k_] for k_ in ('m', 'unk', 'obj', 'src', 'calib')}   # the same arrays (finalize_labels.py copies them)
+        if os.path.exists(lp): z = np.load(lp); chk_cf(z, 'cf', 'labels_simgt/' + stem)
+        else: za = np.load('%s/simgt_allcam/%s.npz' % (SUB, stem)); chk_cf(za, cam + '|cf', 'simgt_allcam/' + stem); z = {k_: za[cam + '|' + k_] for k_ in ('m', 'unk', 'obj', 'src', 'calib')}   # the same arrays (finalize_labels.py copies them)
         J = z['calib']
         P, ok, tok = one(com, J, z['m'], z['unk'], z['obj'], z['src'], SRC)                 # (nb, 107, 2), (nb, 107), (252,)
         st.append(stem); sc.append(scene); hd.append(stem in held); Ps.append(P); oks.append(ok); off.append(off[-1] + len(P)); toks.append(tok)
@@ -161,7 +170,7 @@ def main():
         q['triggered'] += int((inf & (d > 0.25) & (v0 <= 0.015)).sum()); q['tok_static'] += int((tok == -1).sum()); q['tok_body'] += int((tok >= 0).sum())
         q['tok_unknown'] += int((tok == -2).sum()); q['dmax_sum'] += float(d[inf & (d > 0.25)].sum())
     np.savez_compressed(OUT + '/gt.tmp.npz', stems=np.array(st), scene=np.array(sc), heldout=np.array(hd), P=np.concatenate(Ps), ok=np.concatenate(oks),
-                        off=np.array(off, np.int64), tok=np.stack(toks))
+                        off=np.array(off, np.int64), tok=np.stack(toks), **NT.stamp(SUB))
     os.replace(OUT + '/gt.tmp.npz', OUT + '/gt.npz')
     print('%-24s %5s %7s %8s %7s %9s %10s %9s %9s %9s' % ('scene', 'clips', 'bodies', 'in_frame', 'moving', 'triggered', 'mean_dmax', 'tok_stat', 'tok_body', 'tok_unk'))
     for s_, q in sorted(qa.items()):

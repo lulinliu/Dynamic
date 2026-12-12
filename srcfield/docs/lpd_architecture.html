@@ -1,0 +1,466 @@
+<title>LPD-DiT 架构现状</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: one wide pipeline figure is the page; everything below it is a close-up of one part of that figure */
+:root {
+  --bg: #f5f7f9; --surface: #ffffff; --fg: #17212c; --muted: #5b6979; --line: #cdd5dd;
+  --frozen: #e4e9ef; --frozen-ink: #3e4d5d;
+  --learn: #0d6a88; --learn-soft: #dcefF5;
+  --sim: #9a5700; --sim-soft: #fff2d9;
+  --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151b; --surface: #18202a; --fg: #e7ecf2; --muted: #9ba8b6; --line: #303b48;
+  --frozen: #232e3a; --frozen-ink: #b9c5d1;
+  --learn: #5cc4e0; --learn-soft: #12323d;
+  --sim: #f0b659; --sim-soft: #3a2d12; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #18202a; --fg: #e7ecf2; --muted: #9ba8b6; --line: #303b48;
+  --frozen: #232e3a; --frozen-ink: #b9c5d1;
+  --learn: #5cc4e0; --learn-soft: #12323d;
+  --sim: #f0b659; --sim-soft: #3a2d12; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.7; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 36px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+h1 { font-size: 30px; line-height: 1.25; font-weight: 700; margin: 0; text-wrap: balance; }
+h2 { font-size: 19px; line-height: 1.35; font-weight: 700; margin: 0; text-wrap: balance; }
+h3 { font-size: 15px; font-weight: 700; margin: 0; }
+p { margin: 0; max-width: 46em; }
+.stamp { font-family: var(--mono); font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+.lede { font-size: 16px; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.mono { font-family: var(--mono); font-size: .92em; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; height: auto; }
+#pipe { min-width: 1040px; }
+#sched { min-width: 620px; }
+figcaption { color: var(--muted); font-size: 13.5px; max-width: 60em; }
+
+/* diagram marks: every colour comes from the tokens */
+svg text { font-family: var(--font); font-size: 12.5px; fill: var(--fg); }
+svg .h { font-size: 15px; font-weight: 700; }
+svg .m { fill: var(--muted); }
+svg .k { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+svg .tl { fill: var(--learn); font-weight: 500; }
+svg .ts { fill: var(--sim); }
+svg .tf { fill: var(--frozen-ink); }
+.b-data { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.b-learn { fill: var(--learn-soft); stroke: var(--learn); stroke-width: 1.6; }
+.b-frozen { fill: var(--frozen); stroke: var(--frozen-ink); stroke-width: 1.2; }
+.b-sim { fill: var(--sim-soft); stroke: var(--sim); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.b-plain { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+.a { fill: none; stroke: var(--fg); stroke-width: 1.4; }
+.a-sim { fill: none; stroke: var(--sim); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.a-loop { fill: none; stroke: var(--learn); stroke-width: 1.6; }
+.ah { fill: var(--fg); } .ah-sim { fill: var(--sim); } .ah-loop { fill: var(--learn); }
+.seg-hold { fill: var(--learn); } .seg-free { fill: var(--frozen); stroke: var(--frozen-ink); stroke-width: 1; }
+.tick { stroke: var(--muted); stroke-width: 1; }
+.on-hold { fill: var(--bg); font-weight: 500; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 26px; height: 14px; border-radius: 3px; display: inline-block; }
+.sw.learn { background: var(--learn-soft); border: 1.6px solid var(--learn); }
+.sw.frozen { background: var(--frozen); border: 1.2px solid var(--frozen-ink); }
+.sw.sim { background: var(--sim-soft); border: 1.4px dashed var(--sim); }
+.sw.data { background: var(--surface); border: 1.2px solid var(--line); }
+
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 2px solid var(--learn); padding-top: 12px; }
+.stage dl { margin: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
+.stage dt { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.stage dd { margin: 0; font-size: 14px; }
+.sim-note { color: var(--sim); }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.two > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .06em; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; width: 3.5em; }
+td.bar { width: 42%; }
+.bar i { display: block; height: 10px; border-radius: 2px; background: var(--learn); }
+.bar i.base { background: var(--frozen-ink); opacity: .55; }
+.pending { color: var(--muted); }
+ol, ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; max-width: 46em; }
+@media (max-width: 820px) { .stages, .two { grid-template-columns: 1fr; } h1 { font-size: 25px; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="stamp">LPD-DiT · MiniMax H3 · 2026-12-07 00:50</div>
+  <h1>LPD-DiT 架构现状</h1>
+  <p class="lede">一段 17 帧的视频进去，H3 的隐藏状态被读成“每个物体一个状态”，状态在物理时间上滚 90 帧，再由状态搬运画面、H3 补细节，得到未来 90 帧。H3 的权重全程不动。</p>
+</header>
+
+<section>
+  <h2>整条流水线</h2>
+  <figure>
+    <div class="scroll">
+    <svg id="pipe" viewBox="0 0 1280 480" role="img" aria-label="上下文视频经 VAE 进入冻结的 H3；Extract 读 H3 第 19、29、39 层的隐藏状态，加上来自仿真标签的物体分组和上下文运动，得到每个物体的状态；Evolve 用共享权重的一步转移滚 45 步得到 90 帧位移轨迹；Render 用位移轨迹和物体轮廓搬运第 16 帧得到粗视频，再由 H3 去噪 30 步生成未来视频。">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="ar-sim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah-sim" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="ar-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah-loop" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+
+      <!-- inputs that come from the simulator, and frame 16 -->
+      <rect class="b-sim" x="240" y="22" width="108" height="56" rx="4"/>
+      <text class="ts" x="294" y="46" text-anchor="middle">物体分组</text>
+      <text class="k" x="294" y="64" text-anchor="middle">token → 物体</text>
+      <rect class="b-sim" x="362" y="22" width="108" height="56" rx="4"/>
+      <text class="ts" x="416" y="46" text-anchor="middle">上下文里的运动</text>
+      <text class="k" x="416" y="64" text-anchor="middle">每物体 4 步位移</text>
+      <rect class="b-sim" x="840" y="22" width="132" height="56" rx="4"/>
+      <text class="ts" x="906" y="46" text-anchor="middle">物体轮廓</text>
+      <text class="k" x="906" y="64" text-anchor="middle">第 16 帧，逐像素</text>
+      <rect class="b-data" x="986" y="22" width="144" height="56" rx="4"/>
+      <text x="1058" y="46" text-anchor="middle">第 16 帧画面</text>
+      <text class="k" x="1058" y="64" text-anchor="middle">上下文的最后一帧</text>
+      <path class="a-sim" d="M294 78 V128" marker-end="url(#ar-sim)"/>
+      <path class="a-sim" d="M416 78 V128" marker-end="url(#ar-sim)"/>
+      <path class="a-sim" d="M906 78 V128" marker-end="url(#ar-sim)"/>
+      <path class="a" d="M1058 78 V128" marker-end="url(#ar)"/>
+
+      <!-- context video -->
+      <rect class="b-data" x="20" y="160" width="150" height="100" rx="4"/>
+      <text class="h" x="95" y="192" text-anchor="middle">上下文视频</text>
+      <text class="k" x="95" y="214" text-anchor="middle">17 帧 · 24 fps</text>
+      <text class="k" x="95" y="232" text-anchor="middle">384 × 672</text>
+      <path class="a" d="M95 260 V412 H238" marker-end="url(#ar)"/>
+      <text class="m" x="105" y="318">VAE 编码</text>
+      <text class="k" x="105" y="336">5 个 latent 帧</text>
+      <text class="k" x="105" y="352">× 252 token</text>
+
+      <!-- Extract -->
+      <rect class="b-learn" x="240" y="130" width="230" height="170" rx="6"/>
+      <text class="h" x="256" y="158">Extract</text>
+      <text class="tl" x="454" y="158" text-anchor="end">训练</text>
+      <text x="256" y="186">三层特征加权混合</text>
+      <text x="256" y="208">2 层注意力 → 252 个 token 特征</text>
+      <text x="256" y="230">按物体汇聚 → 每物体一个节点</text>
+      <text class="m" x="256" y="262">输出 S₀ = 每个物体的</text>
+      <text class="k" x="256" y="282">p 位置 · u 速度 · z 隐变量</text>
+
+      <!-- Evolve -->
+      <rect class="b-learn" x="540" y="130" width="230" height="170" rx="6"/>
+      <text class="h" x="556" y="158">Evolve</text>
+      <text class="tl" x="754" y="158" text-anchor="end">训练</text>
+      <text x="556" y="186">近邻 8 个物体的两两消息</text>
+      <text x="556" y="208">对场景记忆 G 做交叉注意力</text>
+      <text x="556" y="230">输出加速度 a，然后显式积分</text>
+      <text class="k" x="556" y="262">u ← u + a·Δt</text>
+      <text class="k" x="556" y="282">p ← p + u·Δt　z ← z + Δz</text>
+      <path class="a-loop" d="M712 128 C712 78, 598 78, 598 128" marker-end="url(#ar-loop)"/>
+      <text class="tl" x="655" y="66" text-anchor="middle">同一组权重滚 45 步</text>
+      <text class="k" x="655" y="48" text-anchor="middle">每步 2 帧 → 90 帧</text>
+
+      <!-- Render -->
+      <rect class="b-plain" x="840" y="130" width="290" height="170" rx="6"/>
+      <text class="h" x="856" y="158">Render</text>
+      <text class="m" x="1114" y="158" text-anchor="end">不训练</text>
+      <text x="856" y="186">① 按轮廓把第 16 帧逐像素搬到未来</text>
+      <text class="m" x="872" y="206">每个物体一层，整体平移；空洞修补</text>
+      <text class="k" x="872" y="224">→ 粗视频 90 帧</text>
+      <text x="856" y="252">② H3 去噪，前段钉在粗视频上</text>
+      <text class="m" x="872" y="272">后段放开，H3 补纹理和细节</text>
+
+      <!-- stage-to-stage -->
+      <path class="a" d="M470 215 H538" marker-end="url(#ar)"/>
+      <text class="k" x="504" y="205" text-anchor="middle">S₀ , G</text>
+      <path class="a" d="M770 215 H838" marker-end="url(#ar)"/>
+      <text class="k" x="804" y="198" text-anchor="middle">位移轨迹</text>
+      <text class="k" x="804" y="236" text-anchor="middle">(90, Q, 2)</text>
+      <path class="a" d="M1130 215 H1168" marker-end="url(#ar)"/>
+      <rect class="b-data" x="1170" y="165" width="96" height="100" rx="4"/>
+      <text class="h" x="1218" y="204" text-anchor="middle">未来视频</text>
+      <text class="k" x="1218" y="228" text-anchor="middle">90 帧</text>
+
+      <!-- frozen H3 -->
+      <rect class="b-frozen" x="240" y="380" width="890" height="64" rx="6"/>
+      <text class="h tf" x="685" y="408" text-anchor="middle">H3 视频 DiT（冻结，不更新任何权重）</text>
+      <text class="k" x="685" y="428" text-anchor="middle">两处用到同一个模型：左边只做一次上下文前向，右边做完整的去噪</text>
+      <path class="a" d="M355 380 V302" marker-end="url(#ar)"/>
+      <text class="m" x="365" y="336">第 19 / 29 / 39 层的隐藏状态</text>
+      <text class="k" x="365" y="354">3 × (5, 252, 5376)</text>
+      <path class="a" d="M985 380 V302" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      <text class="m" x="995" y="336">去噪 30 步</text>
+      <text class="k" x="995" y="354">latent (27, 252, 96)</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw learn"></i>训练出来的模块（Extract + Evolve 共 977 万参数）</span>
+      <span><i class="sw frozen"></i>冻结的 H3</span>
+      <span><i class="sw sim"></i>现在取自仿真标签，真实视频上没有</span>
+      <span><i class="sw data"></i>数据</span>
+    </div>
+    <figcaption>虚线框是这套设计目前借用仿真器的三处。Q 是片段里的物体数，中位 23 个，最多 302 个。位移的单位是 token，1 token = 32 像素。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Render 的第二步：状态在去噪的哪一段起作用</h2>
+  <figure>
+    <div class="scroll">
+    <svg id="sched" viewBox="0 0 760 190" role="img" aria-label="去噪从噪声水平 1 走到 0。噪声水平大于 0.7 的阶段，有内容的 token 每一步都被重置到粗视频加噪声；0.7 以下全部放开。空洞占比不少于 10% 的 token 从一开始就放开。">
+      <text class="m" x="40" y="28">有内容被搬到的 token</text>
+      <rect class="seg-hold" x="40" y="38" width="204" height="34" rx="3"/>
+      <rect class="seg-free" x="244" y="38" width="476" height="34" rx="3"/>
+      <text class="on-hold" x="142" y="60" text-anchor="middle">钉在粗视频上</text>
+      <text class="tf" x="482" y="60" text-anchor="middle">放开：H3 自己去噪，补纹理和细节</text>
+      <text class="m" x="40" y="104">空洞占比 ≥ 10% 的 token</text>
+      <rect class="seg-free" x="40" y="114" width="680" height="22" rx="3"/>
+      <text class="tf" x="380" y="130" text-anchor="middle">从头放开，由 H3 画出被让出来的背景</text>
+      <line class="tick" x1="40" y1="144" x2="40" y2="154"/><line class="tick" x1="244" y1="144" x2="244" y2="154"/><line class="tick" x1="720" y1="144" x2="720" y2="154"/>
+      <text class="k" x="40" y="172" text-anchor="middle">σ = 1</text>
+      <text class="k" x="244" y="172" text-anchor="middle">σ = 0.7</text>
+      <text class="k" x="720" y="172" text-anchor="middle">σ = 0</text>
+      <text class="k" x="380" y="172" text-anchor="middle">噪声水平 σ 随去噪下降 →</text>
+    </svg>
+    </div>
+    <figcaption>钉住的做法：每一步前把这些 token 重置为 <span class="mono">(1 − σ) · 粗视频 + σ · 噪声</span>。状态只在 σ &gt; 0.7 的这一段决定“东西在哪”，之后的画面由 H3 接手。H3 身上还挂着一组在这些场景上训练过、但不读状态的适配器（splat-ctrl）。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>三段各自的现状</h2>
+  <div class="stages">
+    <div class="stage">
+      <h3>Extract</h3>
+      <dl>
+        <div><dt>读什么</dt><dd>H3 在 17 帧上下文上的三层隐藏状态，每层 5 个 latent 帧 × 252 token × 5376 维。</dd></div>
+        <div><dt>输出</dt><dd>每个刚体一个节点：位置 p、速度 u、252 维隐变量 z，外加一份场景记忆 G。</dd></div>
+        <div><dt>借用仿真的部分</dt><dd class="sim-note">哪些 token 属于哪个物体、物体在上下文里怎么动，都来自仿真真值。WISA 上退回到每个 token 一个节点。</dd></div>
+      </dl>
+    </div>
+    <div class="stage">
+      <h3>Evolve</h3>
+      <dl>
+        <div><dt>怎么滚</dt><dd>4 层网络构成一步转移，同一组权重滚 45 步。物体间的作用是显式的：只和最近的 8 个物体交换消息。</dd></div>
+        <div><dt>训练数据</dt><dd>NVIDIA 仿真 4 个 shard，3,221 段；可选并入 WISA 119 段。测试集是 73 段没见过的片段。</dd></div>
+        <div><dt>现在的精度</dt><dd>第 68 帧前的平均位置误差 1.76 token，“不动”是 3.44。只有加数据能让它变准；三维状态试过，没有增益。</dd></div>
+      </dl>
+    </div>
+    <div class="stage">
+      <h3>Render</h3>
+      <dl>
+        <div><dt>今晚的改动</dt><dd>从 32 像素整块搬运改成按物体轮廓逐像素搬运。整块搬运会撕裂静止结构、带着背景走。</dd></div>
+        <div><dt>借用仿真的部分</dt><dd class="sim-note">物体轮廓来自仿真的实例分割。画面内的运动物体目前只有 60% 配上了轮廓，没有轮廓的物体不会被搬动。</dd></div>
+        <div><dt>表达不了的</dt><dd>旋转、倒塌、物体变大变小、阴影。状态里只有平移。</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>现在的数字</h2>
+  <div class="two">
+    <div>
+      <h3>状态预测误差（token，越低越好）</h3>
+      <table>
+        <tr><th>状态模型</th><th></th><th>误差</th></tr>
+        <tr><td>不动（基线）</td><td class="bar"><i class="base" style="width:100%"></i></td><td class="n">3.44</td></tr>
+        <tr><td>H3 特征，1 个 shard</td><td class="bar"><i style="width:57.2%"></i></td><td class="n">1.97</td></tr>
+        <tr><td>H3 特征，4 个 shard（现在用的）</td><td class="bar"><i style="width:51.2%"></i></td><td class="n">1.76</td></tr>
+        <tr><td>只看运动学，4 个 shard × 4 个相机</td><td class="bar"><i style="width:46.6%"></i></td><td class="n">1.60</td></tr>
+      </table>
+      <p class="pending">最后一行不读 H3，只看物体在上下文里的运动；它更低是因为用上了 4 个相机的视角，H3 特征只缓存了 1 个相机。</p>
+    </div>
+    <div>
+      <h3>成片里的物体位置误差（token，越低越好）</h3>
+      <table>
+        <tr><th>成片</th><th>误差</th><th>PSNR</th></tr>
+        <tr><td>H3 不带状态</td><td class="n">4.32</td><td class="n">23.3</td></tr>
+        <tr><td>整块搬运，预测状态</td><td class="n">3.93</td><td class="n">21.5</td></tr>
+        <tr><td>逐像素搬运，预测状态</td><td class="n">4.03</td><td class="n">22.5</td></tr>
+        <tr><td>整块搬运，真值状态</td><td class="n">3.62</td><td class="n">22.3</td></tr>
+        <tr><td>逐像素搬运，真值状态</td><td class="n">3.70</td><td class="n">23.3</td></tr>
+        <tr><td>真实视频（测量下限）</td><td class="n">3.64</td><td class="n">—</td></tr>
+      </table>
+      <p class="pending">整块搬运让物体走得更准，但把画面弄坏了（PSNR 掉 1–2）。逐像素搬运把画质拉回到不带状态的水平，物体仍然跟着状态走。误差这一列偏向整块搬运，真实视频自己也只有 3.64。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="two">
+    <div>
+      <h2>和最初设计的两处差别</h2>
+      <ol>
+        <li><strong>状态按物体组织。</strong>最初是每个 token 一个状态。改成每个物体一个节点、物体间显式作用后，误差从 2.14 降到 1.97。</li>
+        <li><strong>Render 用搬运，不用交叉注意力。</strong>最初的设计是 H3 每个去噪步通过交叉注意力读整条状态轨迹。试过之后 H3 不听状态：把位移乘 1.5，画面不变。所以改成状态直接搬运画面。</li>
+      </ol>
+    </div>
+    <div>
+      <h2>还没做的</h2>
+      <ul>
+        <li>状态进入去噪循环：现在状态只在 σ &gt; 0.7 的阶段通过粗视频起作用，没有在每一步被 H3 读取。</li>
+        <li>不靠仿真标签得到物体分组和轮廓，否则真实视频上用不了物体版。</li>
+        <li>在 NVIDIA 以外的数据上验证：WISA 正在扩到上千段，Physics-IQ 正在做成只测不训的测试集。</li>
+        <li>Physics-IQ 官方评测和受控对比总表。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<header style="border-top: 2px solid var(--learn); padding-top: 28px;">
+  <div class="stamp">新版设计 · 2026-12-07 07:45 · 上面的内容保留为 00:50 的旧版</div>
+  <h1>新版设计：状态在 DiT 内部</h1>
+  <p class="lede">旧版的状态由 H3 外面的小模型给出，再靠搬运像素进入画面。新版把状态做成 H3 序列里的一类 token：外观取自 H3 自己的表示，位置写在旋转位置编码里，H3 一边去噪视频，一边读出并修正这些 token 的位置。</p>
+</header>
+
+<section>
+  <h2>动力学 token 在 H3 序列里的位置和读写方式</h2>
+  <figure>
+    <div class="scroll">
+    <svg id="pipe2" style="min-width:1040px" viewBox="0 0 1280 560" role="img" aria-label="H3 的序列在文本、音频、上下文视频、未来视频之后多了一类动力学 token。它的内容抄自物体所在的上下文 token 的嵌入，位置是起点加当前位移估计、写在旋转位置编码里。全部 token 一起经过 50 个带 LoRA 的 block。视频 token 可以注意动力学 token；读出头从第 20、30、40、50 层的动力学 token 读出干净位移，再把 token 挪到预测位置重读。教师在未来几乎可见时运行，学生在纯噪声时运行，两者的动力学 token 表示对齐。">
+      <text class="h" x="24" y="30">H3 的输入序列</text>
+      <text class="m" x="150" y="30">所有 token 排成一列，一起做注意力</text>
+
+      <rect class="b-frozen" x="24" y="46" width="150" height="96" rx="5"/>
+      <text class="tf" x="38" y="72">文本、音频</text>
+      <text class="k" x="38" y="92">原样</text>
+
+      <rect class="b-data" x="186" y="46" width="250" height="96" rx="5"/>
+      <text x="200" y="72">上下文视频 token</text>
+      <text class="k" x="200" y="92">5 行 × 252，干净</text>
+      <rect class="b-learn" x="366" y="100" width="34" height="28" rx="3"/>
+      <text class="k" x="200" y="120">物体所在的 token →</text>
+
+      <rect class="b-data" x="448" y="46" width="300" height="96" rx="5"/>
+      <text x="462" y="72">未来视频 token</text>
+      <text class="k" x="462" y="92">27 行 × 252，带噪，照常去噪</text>
+      <text class="k" x="462" y="120">不钉住、不覆盖</text>
+
+      <rect class="b-learn" x="760" y="46" width="496" height="96" rx="5"/>
+      <text class="tl" x="774" y="72">动力学 token（新增）：每个物体 × 每个未来行</text>
+      <text x="774" y="94">内容 z = 该物体上下文 token 的嵌入（外观，随时间不变）</text>
+      <text x="774" y="114">位置 p = 起点 + 当前位移估计，写在旋转位置编码里</text>
+      <text class="k" x="774" y="133">时间步 = 状态自己的噪声水平 s</text>
+
+      <path class="a-loop" d="M383 100 V 18 H 1000 V 44" marker-end="url(#ar-loop)"/>
+      <text class="tl" x="560" y="14">抄嵌入（z）</text>
+
+      <path class="a" d="M100 142 V 196" marker-end="url(#ar)"/>
+      <path class="a" d="M310 142 V 196" marker-end="url(#ar)"/>
+      <path class="a" d="M598 142 V 196" marker-end="url(#ar)"/>
+      <path class="a" d="M1008 142 V 196" marker-end="url(#ar)"/>
+
+      <rect class="b-frozen" x="24" y="198" width="1232" height="112" rx="5"/>
+      <text class="h tf" x="38" y="226">H3 的 50 个 block</text>
+      <text class="tf" x="200" y="226">331 亿参数，不动</text>
+      <rect class="b-learn" x="38" y="244" width="1204" height="26" rx="3"/>
+      <text class="tl" x="52" y="262">每层注意力上的 LoRA（可训练，4,000 万参数）：让 H3 学会用新 token</text>
+      <text class="k" x="38" y="296">读出位置（选层）：</text>
+      <rect class="b-learn" x="500" y="282" width="46" height="20" rx="3"/><text class="k" x="508" y="296">20</text>
+      <rect class="b-learn" x="740" y="282" width="46" height="20" rx="3"/><text class="k" x="748" y="296">30</text>
+      <rect class="b-learn" x="980" y="282" width="46" height="20" rx="3"/><text class="k" x="988" y="296">40</text>
+      <rect class="b-learn" x="1196" y="282" width="46" height="20" rx="3"/><text class="k" x="1204" y="296">50</text>
+
+      <path class="a" d="M598 310 V 364" marker-end="url(#ar)"/>
+      <text class="m" x="610" y="342">视频 token 注意到位置对的动力学 token，直接抄外观</text>
+      <path class="a-loop" d="M1008 310 V 364" marker-end="url(#ar-loop)"/>
+
+      <rect class="b-data" x="448" y="366" width="300" height="70" rx="5"/>
+      <text x="462" y="392">视频输出</text>
+      <text class="k" x="462" y="412">未来帧的去噪方向（H3 原来的输出）</text>
+
+      <rect class="b-learn" x="760" y="366" width="420" height="70" rx="5"/>
+      <text class="tl" x="774" y="392">读出头（可训练）</text>
+      <text x="774" y="414">干净位移 Δp + 是否还在画面里</text>
+
+      <path class="a-loop" d="M1180 400 H 1270 V 94 H 1258" marker-end="url(#ar-loop)"/>
+      <text class="tl" x="1028" y="462">把 token 挪到预测位置，再读一遍</text>
+      <text class="k" x="1028" y="480">s：1 → 0.5 → 0.25</text>
+
+      <rect class="b-plain" x="24" y="486" width="330" height="58" rx="5"/>
+      <text x="38" y="510">教师：同一个模型，未来几乎看得见</text>
+      <text class="k" x="38" y="530">视频噪声 0.1–0.4，不回传梯度</text>
+      <path class="a-loop" d="M354 515 H 470" marker-end="url(#ar-loop)"/>
+      <text class="tl" x="364" y="505">表示对齐</text>
+      <rect class="b-learn" x="472" y="486" width="330" height="58" rx="5"/>
+      <text class="tl" x="486" y="510">学生：未来是纯噪声</text>
+      <text class="k" x="486" y="530">视频噪声 ≥ 0.9；每个 token 每层 5376 维</text>
+    </svg>
+    </div>
+    <figcaption>青色是新增并训练的部分，灰色是冻结的 H3。动力学 token 就是提案里的持久状态（p, u, z）：z 来自 DiT 自己的嵌入，p 写在位置编码里并被逐步修正。位置已知时它就是“载体 token”（Render）；位置未知时从起点出发、由读出头预测（Extract + Evolve）。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>为什么改成这样：三种接口的对比</h2>
+  <table>
+    <tr><th>状态怎么给 H3</th><th>H3 读了吗</th><th>证据</th></tr>
+    <tr><td>粗视频加到输入嵌入上（read 臂）</td><td>不读</td><td>运动处的误差，给 / 不给：0.0596 / 0.0606</td></tr>
+    <tr><td>序列里每个物体一行，轨迹写成数字（状态行）</td><td>视频不读；轨迹欠拟合</td><td>给真值 / 噪声视频误差 0.0513 / 0.0511；训练 2.01、测试 2.24 token</td></tr>
+    <tr><td>干净的视频 token + 位置（载体 token）</td><td>读</td><td>未训练时放错位置误差 4 倍；LoRA 1,000 步后高噪声处真值位置比不给低 22%（0.095 对 0.121）</td></tr>
+  </table>
+  <p>结论：H3 本来就会从“干净 token + 位置”里抄内容，所以状态应该用这种形式进入序列，而不是新造一种输入。</p>
+</section>
+
+<section>
+  <h2>四个优化方向各自对应的实验</h2>
+  <div class="stages" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <div class="stage">
+      <h3>学习率和容量</h3>
+      <dl>
+        <dt>做法</dt><dd>LoRA rank 16 → 64，学习率 1e-4 → 3e-4。</dd>
+        <dt>依据</dt><dd>3,000 步后训练误差还有 2.0，是欠拟合；只用 64 段时 1,000 步训练误差已到 1.33，说明结构能学。</dd>
+        <dt>状态</dt><dd class="pending">训练中</dd>
+      </dl>
+    </div>
+    <div class="stage">
+      <h3>选层</h3>
+      <dl>
+        <dt>做法</dt><dd>从第 20 / 30 / 40 / 50 层一起读，不只读最后一层。</dd>
+        <dt>依据</dt><dd>运动信息在中间层最强；最后一层是为输出像素服务的。</dd>
+        <dt>状态</dt><dd class="pending">训练中</dd>
+      </dl>
+    </div>
+    <div class="stage">
+      <h3>RoPE</h3>
+      <dl>
+        <dt>做法</dt><dd>状态的位置写进旋转位置编码，每个物体每帧一个 token，可以挪动后重读。</dd>
+        <dt>依据</dt><dd>token 在物体旁边时，注意力是局部的：未来可见时等于跟踪，未来是噪声时等于预测。</dd>
+        <dt>状态</dt><dd class="pending">训练中</dd>
+      </dl>
+    </div>
+    <div class="stage">
+      <h3>师生蒸馏</h3>
+      <dl>
+        <dt>做法</dt><dd>教师看得见未来，学生只看上下文，对齐两者的动力学 token 表示。</dd>
+        <dt>依据</dt><dd>轨迹监督每个 token 只有 2 个数；表示对齐每层给 5376 个数，针对欠拟合。</dd>
+        <dt>状态</dt><dd class="pending">训练中</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="two">
+    <div>
+      <h2>和旧版的差别</h2>
+      <ol>
+        <li><strong>状态从外面搬进 DiT。</strong>旧版：小模型读缓存特征。新版：H3 自己的 token，和视频一起过 50 层。</li>
+        <li><strong>H3 不再全程冻结。</strong>全部注意力层加 LoRA。只微调不给状态没有用（物体位置误差 4.51 对 4.32），给状态才有用。</li>
+        <li><strong>位置进位置编码，不进内容。</strong>内容只放外观。</li>
+        <li><strong>状态进入去噪循环。</strong>每一步前向都带着动力学 token，可以边去噪边修正位置。</li>
+      </ol>
+    </div>
+    <div>
+      <h2>怎么评价</h2>
+      <ul>
+        <li><strong>数字：</strong>状态误差同时报训练和测试；成片的 PSNR；物体位置误差只在尺子准的场景报，并列出真实视频的下限。</li>
+        <li><strong>肉眼：</strong>每个结果都出对比视频和截图再下结论，四宫格视频放在 Hugging Face 的 Space 上。</li>
+        <li><strong>Physics-IQ Verified：</strong>真实视频上的官方指标加对比视频，正在接入。</li>
+        <li><strong>是否听状态：</strong>位移 ×0、×1.5 时画面是否跟着变。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>

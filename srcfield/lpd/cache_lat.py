@@ -9,7 +9,7 @@ the largest difference is printed and checked. Written as .tmp and renamed when 
 import os, sys, time, argparse
 import numpy as np, torch
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = DW + '/data/nvsynth/mt3sub'
+DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub')   # another set: LPD_SUB (as cache_feats.py)
 R = DW + '/mt3-motion-inference-20261124/deps/rtc_20261017'
 NL, P, H, W, NF, NC = 32, 252, 384, 672, 107, 5
 

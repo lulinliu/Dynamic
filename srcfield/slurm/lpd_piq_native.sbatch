@@ -1,0 +1,22 @@
+#!/bin/bash
+# lpd_piq_native.sbatch -- Physics-IQ clips WITHOUT frame-rate resampling (probe_prep/scripts/piq_clips.py --native): 107 consecutive source
+# frames at 30 fps, clip frame 16 = the switch frame -> data/physiq/nat/{clips,piq_set.jsonl,piq_checks.jsonl}. TEST-ONLY domain. CPU only.
+# To run: sbatch srcfield/slurm/lpd_piq_native.sbatch
+#SBATCH --job-name=lpd-piq-native
+#SBATCH --account=prj-02-phai-lab
+#SBATCH --partition=def
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=64G
+#SBATCH --time=02:00:00
+#SBATCH --output=/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/srcfield/logs/slurm-%x-%j.out
+set -euo pipefail
+DW=/scratch/project/prj-02-phai-lab/lulin/Dynamic_World; PY=${PY:-/scratch/user/zzh021015_tamu.edu/envs/h3probe/bin/python}; SM=$DW/runs/_smoke_piq/j$SLURM_JOB_ID
+export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+"$PY" -I -u "$DW/probe_prep/scripts/piq_clips.py" --native --limit 3 --root "$SM"
+[ "$(ls "$SM/clips" | wc -l)" -eq 6 ] && [ "$(wc -l < "$SM/piq_set.jsonl")" -eq 6 ] || { echo "SMOKE FAILED"; exit 1; }
+case "$SM" in "$DW"/runs/_smoke_piq/j[0-9]*) rm -rf "$SM";; esac; rmdir "$DW/runs/_smoke_piq" 2>/dev/null || true; echo SMOKE_OK
+"$PY" -I -u "$DW/probe_prep/scripts/piq_clips.py" --native
+wc -l "$DW/data/physiq/nat/piq_set.jsonl"; ls "$DW/data/physiq/nat/clips" | wc -l; du -sh "$DW/data/physiq/nat/clips"
+echo LPD_PIQ_NATIVE_DONE

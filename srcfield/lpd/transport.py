@@ -94,13 +94,14 @@ class Layers:
             self.px[int(b)] = np.nonzero(m)
 
 
-def warp_pix(I, L, dpx, sc=None, cen=None):
+def warp_pix(I, L, dpx, sc=None, cen=None, base=None):
     """I (H, W, 3) uint8 = frame 16, L Layers, dpx (Q, 2) px: the displacement of every body at this frame, sc (Q,) scale of every body
-    (None: 1), cen (Q, 2) px: the bodies' COM at frame 16 (the centre of the scaling) -> preview frame, hole map (H, W) bool, 0"""
+    (None: 1), cen (Q, 2) px: the bodies' COM at frame 16 (the centre of the scaling) -> preview frame, hole map (H, W) bool, 0.
+    base: the image the layers are pasted on (default I; warp 'mix': frame 16 with the bodies WITHOUT a contour already moved as blocks)"""
     Hh, Ww = I.shape[:2]; sh = np.rint(dpx).astype(int); big = (lambda b: sc is not None and abs(float(sc[b]) - 1.0) > SCMIN)
     mv = [b for b in L.px if bool((sh[b] != 0).any()) or big(b)]
-    if not mv: return I, np.zeros((Hh, Ww), bool), 0
-    out = I.copy(); cov = np.ones((Hh, Ww), bool)
+    if not mv: return (I if base is None else base), np.zeros((Hh, Ww), bool), 0
+    out = (I if base is None else base).copy(); cov = np.ones((Hh, Ww), bool)
     for b in mv: cov[L.px[b]] = False
     for b in sorted(mv, key=lambda b: float(np.linalg.norm(dpx[b]))):                           # the largest displacement is pasted last (on top), as in warp()
         ys, xs = L.px[b]
@@ -131,7 +132,8 @@ class Transport:
         self.args = dict(layers='19,29,39'); self.xa = self.m = self.frames = None
         self.xs = [RD.FeatCPU('%s/feat_h3ctx_l%02d.npy' % (cache, int(l)), train_idx, rig.dev) for l in self.args['layers'].split(',')]
         self.st = dict(clips=0, anchored=0.0, mov_dense=0, mov_com=0, mov_both=0, hole_px=0, far_px=0, bodies_moved=0, bodies_drawn=0, bodies_scaled=0); self.seen = set()
-        assert warp in ('block', 'pix', 'pixs') and (warp == 'block' or fld == 'com'), (warp, fld); self.warp, self.body_src, self.mask, self.dep = warp, None, None, None
+        assert warp in ('block', 'pix', 'pixs', 'mix') and (warp == 'block' or fld == 'com'), (warp, fld); self.warp, self.body_src, self.mask, self.dep = warp, None, None, None; self.cur_px = set()
+        self.st.update(no_dense_label=0, block_tokens=0)          # mix: tokens of moving bodies without a contour, moved as blocks
         if warp != 'block':                                                                    # the per-pixel body maps at frame 16 (mask16.py)
             z = np.load(cache + '/mask16.npz'); assert [str(s) for s in z['stems']] == list(stems), 'mask16.npz is not in the clip order of gt.npz'
             self.mask, self.have = z['mask'], z['have']; assert self.mask.shape == (len(stems), H3.H, H3.W), self.mask.shape
@@ -142,7 +144,11 @@ class Transport:
     def field(self, ci):
         """the arm's own field (90, 252, 2) on the GPU; counts once per clip how much of the truly moving material the COM field covers"""
         import gen_dyn as GD
-        Dn = dense_field(self.stems[int(ci)]); Dc = GD.gt_field(self.g, int(ci))[0].float().cpu().numpy()
+        Dc = GD.gt_field(self.g, int(ci))[0].float().cpu().numpy(); lab = '%s/labels_simgt/nvpool/labels/%s.npz' % (H3.SUB, self.stems[int(ci)])
+        if self.fld == 'com' and not os.path.exists(lab):          # a set without simulator token labels (nvx30): the dense field is only a statistic here
+            if int(ci) not in self.seen: self.seen.add(int(ci)); self.st['no_dense_label'] += 1
+            return torch.from_numpy(Dc).to(self.rig.dev)
+        Dn = dense_field(self.stems[int(ci)])
         if int(ci) not in self.seen:
             self.seen.add(int(ci)); a, b = np.linalg.norm(Dn, axis=-1).max(0) > 0.25, np.linalg.norm(Dc, axis=-1).max(0) > 0.25
             self.st['mov_dense'] += int(a.sum()); self.st['mov_com'] += int(b.sum()); self.st['mov_both'] += int((a & b).sum())
@@ -152,9 +158,16 @@ class Transport:
     def arm(self, ci, D=None):
         rig = self.rig; given = D is not None; D = self.field(ci) if D is None else D.to(rig.dev).float(); assert D.shape == (TRO, P, 2), D.shape; Dn = D.cpu().numpy()
         real = CL.read_frames(self.stems[int(ci)]); I = real[16]; fr = [real[t] for t in range(17)]; okf = np.ones((TRO, P), bool)
-        pw = None if self.warp == 'block' else self.pix(int(ci), D, given, I)
+        pw = None if (self.warp == 'block' or (self.warp == 'mix' and not bool(self.have[int(ci)]))) else self.pix(int(ci), D, given, I); Dnb = None
+        if self.warp == 'mix' and pw is not None:                                              # the tokens of moving bodies WITHOUT a contour are moved as blocks under the pixel layers
+            import gen_dyn as GD
+            GD.gt_field(self.g, int(ci)); own = GD._OWN[id(self.g)][0][int(ci)].cpu().numpy(); noc = (own >= 0) & ~np.isin(own, sorted(self.cur_px)); Dnb = Dn * noc[None, :, None]
+            self.st['block_tokens'] += int((noc & (np.linalg.norm(Dn, axis=-1).max(0) > 0.25)).sum())
         for t in range(TRO):
-            img, hole, far = warp(I, Dn[t]) if pw is None else pw(t); fr.append(img); self.st['hole_px'] += int(hole.sum()); self.st['far_px'] += far
+            if pw is None: img, hole, far = warp(I, Dn[t])
+            elif Dnb is None: img, hole, far = pw(t)
+            else: ib, hb, far = warp(I, Dnb[t]); img, hp, _ = pw(t, ib); hole = hb | hp
+            fr.append(img); self.st['hole_px'] += int(hole.sum()); self.st['far_px'] += far
             if hole.any(): okf[t] = hole.reshape(GH, TOK, GW, TOK).mean((1, 3)).reshape(P) < HOLE_MAX
         self.frames = np.stack(fr); assert self.frames.shape == (NF, H3.H, H3.W, 3), self.frames.shape
         if rig.smp is None: rig.smp = CL.load_sampler(rig.model, rig.dev)
@@ -181,7 +194,7 @@ class Transport:
             D0 = self.field(ci); den = float((D0 * D0).sum()); c = float((D * D0).sum()) / den if den > 0 else 1.0
             assert float((D - c * D0).abs().max()) <= 1e-3 * max(1.0, float(D0.abs().max())), 'pix warp: a given token field must be a multiple of the own field, or come with body_src'
             Db = c * own
-        L = Layers(self.mask[ci].astype(np.int32) - 1); Dpx = Db.cpu().numpy() * TOK; Q = Dpx.shape[1]; assert max(L.px, default=-1) < Q, (max(L.px), Q)
+        L = Layers(self.mask[ci].astype(np.int32) - 1); self.cur_px = set(L.px); Dpx = Db.cpu().numpy() * TOK; Q = Dpx.shape[1]; assert max(L.px, default=-1) < Q, (max(L.px), Q)
         mvd = np.nonzero(np.linalg.norm(Dpx, axis=-1).max(0) > 0.25 * TOK)[0]; self.st['bodies_moved'] += len(mvd); self.st['bodies_drawn'] += sum(int(b) in L.px for b in mvd)
         sc = cen = None
         if self.warp == 'pixs':
@@ -189,7 +202,7 @@ class Transport:
             dep = self.dep[self.doff[ci]:self.doff[ci + 1]]; nb = len(dep); ok = (dep[:, 16:17] > 0.05) & (dep[:, 17:] > 0.05) & g['val'][ci][:nb].cpu().numpy()     # (nb, 90)
             s_ = np.where(ok, dep[:, 16:17] / np.maximum(dep[:, 17:], 0.05), 1.0).clip(0.25, 4.0); sc = np.ones((TRO, Q), np.float32); sc[:, :nb] = s_.T
             cen = g['q'][ci].cpu().numpy() * TOK; self.st['bodies_scaled'] += int((np.abs(sc - 1).max(0) > SCMIN)[[b for b in L.px]].sum()) if L.px else 0
-        return lambda t: warp_pix(I, L, Dpx[t], None if sc is None else sc[t], cen)
+        return lambda t, base=None: warp_pix(I, L, Dpx[t], None if sc is None else sc[t], cen, base)
 
     def disarm(self): self.rig.anchor = None
 

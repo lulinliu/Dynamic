@@ -49,7 +49,7 @@ def one(arg):
             if ok and cam in raw: cand.append(cam)
         if not cand: return dict(run=run, scene=sc, shard=shard, skip='no_valid_camera', labelled=lab, raw=raw)
         best = pick(per, cand); dst = '%s/clips/%s.mp4' % (NVX, stem); tmp = '%s/clips/_%s.tmp.mp4' % (NVX, stem)
-        geo = PC.cut('%s/%s/%s/%s.mp4' % (RAW, sc, run, best), tmp)
+        geo = PC.cut('%s/%s/%s/%s.mp4' % (RAW, sc, run, best), tmp, root=NVX)      # the frames of the mapping this set declares (nvtime.py)
         if geo['n_src'] != 150: os.remove(tmp); return dict(run=run, scene=sc, shard=shard, skip='n_src_%d' % geo['n_src'])
         os.replace(tmp, dst)
         return dict(stem=stem, scene=sc, run=run, shard=shard, in_mt3=in_mt3, camera=best, cameras=per, n_labelled=len(lab), n_candidates=len(cand),

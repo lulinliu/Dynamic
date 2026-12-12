@@ -33,6 +33,8 @@ if [ "${PARITY_ONLY:-0}" = 1 ]; then
 fi
 if [ "$ARM" = base ]; then A="--arm base --r1 $R1"
 elif [ -n "${LPD_TRANSPORT:-}" ] && [ -n "${CKPT:-}" ]; then [ -e "$CKPT" ] || { echo "MISSING CHECKPOINT $CKPT"; exit 3; }; A="--arm $ARM --ckpt $CKPT"      # transport + trained adapters
+elif [ -n "${LPD_LORA:-}" ] && [ -z "${CKPT:-}" ]; then [ -e "$LPD_LORA" ] || { echo "MISSING LORA $LPD_LORA"; exit 3; }; A="--arm $ARM --r1 $R1"      # LoRA on H3 (lora_render.py), with or without transport; read by sample.py from the environment
+elif [ -n "${LPD_CARRY:-}" ]; then [ -e "$LPD_CARRY" ] || { echo "MISSING CARRIER CHECKPOINT $LPD_CARRY"; exit 3; }; A="--arm $ARM --r1 $R1"      # carrier tokens (dit_carry.py), read by sample.py from the environment
 elif [ -n "${LPD_TRANSPORT:-}" ]; then A="--arm $ARM --r1 $R1"      # Render by transport (lpd/transport.py): no checkpoint; LPD_TRANSPORT / LPD_TR_SLO / LPD_TR_PREVIEW are read by sample.py
 else
   CK=${CKPT:-$R1/$ARM/ckpt.pt}

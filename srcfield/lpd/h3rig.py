@@ -22,7 +22,7 @@ import numpy as np, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cache_lat as CL
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = DW + '/data/nvsynth/mt3sub'
+DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub')   # LPD_SUB: another set of the same form (mt3sub30: native 30 fps)
 NC, NL, P, NF, TRO, CTX_T = 5, 32, 252, 107, 90, 0.999
 OFF = [0, 4, 8, 12, 16]; tf = lambda k: 17 * (k // 5) + OFF[k % 5]
 FUT = [tf(k) - 16 for k in range(NC, NL)]; NFU = NL - NC; assert FUT[0] == 1 and FUT[-1] == TRO and len(FUT) == NFU == 27

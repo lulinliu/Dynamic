@@ -28,7 +28,7 @@ Output: ONE file data/wisa/lpd/tracks.npz (row order = data/wisa/wisa_set.jsonl 
   glob    (n, 90, 2) float32       per frame, the median of D over the valid tokens: the global (camera) motion estimate; glob_hist (n, 4, 2)
   dmax    (n, 252) float32         largest |D| over the valid frames 1..68 (train_dyn's class rule uses > 0.25 token)
   moving  (n, 252) bool            valid at future frame 68 and |D| there > 0.25 token (not camera-compensated: subtract glob to do that)
-  fps, nframes (n,)                read from the file (asserted: 107 frames, 384 x 672; fps recorded and asserted 24)
+  fps, nframes (n,)                read from the file (asserted: 107 frames, 384 x 672; fps = the set file's clip_fps, 24 where it has none)
 + data/wisa/lpd/tracks_qa.json (overall / per label / per clip) and the same table in the log. If the correction route's DIS labels of the real
 WISA clips exist (runs/corr-base/labels/wisa_ref.npz), row 4 (clip frames 16 -> 17, where its Eulerian label and this Lagrangian field are the
 same quantity) is compared on the common clips."""
@@ -43,6 +43,9 @@ DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; WISA = os.environ.g
 SETF = os.environ.get('LPD_WISA_SET', 'wisa_set.jsonl')   # another set of the same form (data/wisa/x2, data/physiq with piq_set.jsonl): <root>/<set file>, <root>/clips, <root>/lpd
 H, W, NF, TOK, GH, GW, REF = 384, 672, 107, 32, 12, 21, 16; P = GH * GW; NT = NF - 1 - REF; NPT = 16; MINPT = 4
 FB_REL, FB_ABS = 0.01, 0.5; QF = (20, 68, 90); HF = (12, 8, 4, 0)
+CLIP_FPS = {r['stem']: float(r['clip_fps']) for r in (json.loads(l) for l in open(WISA + '/' + SETF) if l.strip()) if 'clip_fps' in r} if os.path.exists(WISA + '/' + SETF) else {}
+# clips cut without resampling (2026-12-07) keep their source frame rate (set file field clip_fps; 24 where the field is absent). Everything here is PER FRAME:
+# D at future frame t is the displacement after t frames = t / fps seconds; `fps` in tracks.npz is the clip's own rate.
 
 
 def start_points():
@@ -100,7 +103,7 @@ def gmed(D, valid):
 
 
 def clip_task(stem):
-    seq, fps = read_grey('%s/clips/%s.mp4' % (WISA, stem)); assert len(seq) == NF, (stem, len(seq)); assert abs(fps - 24.0) < 0.01, (stem, fps)
+    seq, fps = read_grey('%s/clips/%s.mp4' % (WISA, stem)); assert len(seq) == NF, (stem, len(seq)); assert abs(fps - CLIP_FPS.get(stem, 24.0)) < 0.01, (stem, fps, CLIP_FPS.get(stem, 24.0))
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); cache = {}
     def flows(a, b):
         if (a, b) not in cache: cache[(a, b)] = dis.calc(seq[a], seq[b], None)

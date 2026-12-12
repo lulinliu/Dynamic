@@ -31,6 +31,7 @@ cv2.setNumThreads(1)
 DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'
 sys.path.insert(0, DW + '/mt3-motion-inference-20261124/h3-motion-adaptive/viz')
 import piq_labels_v2 as PL   # Labeler (DIS MEDIUM tracking of 16 points per token), gframes
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import nvtime as NT   # THE clip-frame -> source-frame mapping (one definition)
 
 RAW = DW + '/data/nvsynth/raw_rgb'; OUT = DW + '/data/nvsynth/mt3sub'
 LISTS = DW + '/mt3-motion-inference-20261124/deps/rtc_20261017/cdiag/mt3/lists'
@@ -39,10 +40,10 @@ OFF = [0, 4, 8, 12, 16]; tf = lambda k: 17 * (k // 5) + OFF[k % 5]
 assert tf(31) == NF - 1
 
 
-def src_index(n_src, fps_src=SFPS):
-    dur = n_src / fps_src; need = (NF - 1) / FPS; t0 = max(0.0, (dur - need - 1e-3) / 2)
-    ts = np.arange(n_src) / fps_src
-    return t0, [int(np.argmin(np.abs(ts - (t0 + k / FPS)))) for k in range(NF)]
+def src_index(n_src, root=None):
+    """-> (start time of the window, the source frame of every clip frame) in the mapping the set <root> declares (nvtime.py; default: this
+    script's own set, mt3sub = legacy near24: 107 frames on a 24 fps timeline, nearest source frame, centred window)"""
+    root = root or OUT; return NT.t0_of(root, n_src), NT.src_index(root, n_src)
 
 
 def cover(fr):
@@ -51,18 +52,19 @@ def cover(fr):
     return r[y0:y0 + H, x0:x0 + W], dict(scale=s, resized=[nw, nh], crop_xy=[x0, y0])
 
 
-def cut(src, dst):
+def cut(src, dst, root=None):
+    """root: the set the clip belongs to (its time.json decides the frames and the file's frame rate); None = this script's set (mt3sub)"""
     c = av.open(src); frames = [f.to_ndarray(format='rgb24') for f in c.decode(video=0)]; c.close()
-    t0, idx = src_index(len(frames)); out = []; geo = None
+    t0, idx = src_index(len(frames), root); out = []; geo = None; rate = NT.clip_fps(root or OUT)
     for i in idx:
         im, geo = cover(frames[i]); out.append(im)
-    o = av.open(dst, 'w'); s = o.add_stream('libx264', rate=24); s.width, s.height, s.pix_fmt = W, H, 'yuv420p'
+    o = av.open(dst, 'w'); s = o.add_stream('libx264', rate=rate); s.width, s.height, s.pix_fmt = W, H, 'yuv420p'
     s.options = {'crf': '10', 'preset': 'medium'}
     for im in out:
         for pk in s.encode(av.VideoFrame.from_ndarray(im, format='rgb24')): o.mux(pk)
     for pk in s.encode(): o.mux(pk)
     o.close()
-    return dict(n_src=len(frames), t0=round(t0, 4), src_frames=idx, **geo)
+    return dict(n_src=len(frames), t0=round(t0, 4), src_frames=idx, time_mode=NT.mode_of(root or OUT), fps=rate, **geo)
 
 
 def label(clip):

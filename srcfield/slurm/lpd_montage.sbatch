@@ -12,4 +12,5 @@
 #SBATCH --output=/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/srcfield/logs/slurm-%x-%j.out
 set -euo pipefail
 DW=/scratch/project/prj-02-phai-lab/lulin/Dynamic_World
-/scratch/user/zzh021015_tamu.edu/envs/h3probe/bin/python $DW/srcfield/lpd/montage.py $DW/runs/lpd-s1/${MOUT:-_montage} "$ARMS" "$CELLS" ${FRAMES:-16,30,50,70,90,106}
+export LPD_S1=${LPD_S1:-$DW/runs/lpd-s1}
+/scratch/user/zzh021015_tamu.edu/envs/h3probe/bin/python $DW/srcfield/lpd/montage.py $LPD_S1/${MOUT:-_montage} "$ARMS" "$CELLS" ${FRAMES:-16,30,50,70,90,106}

@@ -4,8 +4,10 @@ files do not decode past frame 89) -> clips in the LPD format (the WISA / NVIDIA
 CLIP FRAME 16 = THE SWITCH FRAME (source frame 89 of the 30 FPS, 240-frame video = the last conditioning frame of the benchmark), i.e. 17 context
 frames + 90 future frames (3.75 s of the benchmark's 5 s). A TEST-ONLY domain for the LPD state model: nothing here is ever trained on.
 
-Timing: clip frame k shows the source frame nearest to 89 / 30 + (k - 16) / 24 s (no blending; the source step is 1.25 frames, so no frame
-repeats) -- the rule of wisa_clips.py / prep_nv_clips.py. Geometry: cover-resize (cv2 INTER_AREA) + centre crop, libx264 crf 10.
+Timing, --native (2026-12-07, the form to use): clip frame k = source frame 89 + (k - 16): 107 CONSECUTIVE source frames at the source's
+own 30 fps (17 context frames + 90 future frames = 3 s), written at 30 fps -> data/physiq/nat/. Nothing is resampled.
+Timing without --native (the first version, kept for the record; -> data/physiq/): clip frame k shows the source frame nearest to
+89 / 30 + (k - 16) / 24 s, written at 24 fps. Every 4th frame step then spans TWO source frames (step 1.25): an irregular time base. Geometry: cover-resize (cv2 INTER_AREA) + centre crop, libx264 crf 10.
 Rows: all 198 take-1 clips (stem piq_<id>_t1, id = the take-1 file number 0001..0198), then the 198 take-2 clips of the same scenario and view
 (stem piq_<id>_t2, the SAME id as its take-1 partner; the take-2 file number is id + 198).
 Label = the benchmark's category (descriptions_base.csv); scenario and view are kept in the row.
@@ -37,7 +39,11 @@ def cover(fr):
     return r[y0:y0 + H, x0:x0 + W]
 
 
+NATIVE = os.environ.get('PIQ_NATIVE') == '1'   # --native (2026-12-07): the clip is 107 CONSECUTIVE source frames at the source's own 30 fps (sw - 16 .. sw + 90), nothing resampled
+
+
 def src_frames(n, fps, sw=SW):
+    if NATIVE: return list(range(sw - REF, sw - REF + NF))
     ts = np.arange(n) / fps; return [int(np.argmin(np.abs(ts - (sw / SFPS + (k - REF) / FPS)))) for k in range(NF)]
 
 
@@ -75,14 +81,16 @@ def checks(clip):
     return dict(cam_med=round(float(np.median(cam)), 3), cam_p90=round(float(np.percentile(cam, 90)), 3), max_step_diff=round(cut, 1), motion_med=round(float(np.median(mot)), 3))
 
 
-def write_clip(clip, out):
-    o = av.open(out + '.tmp.mp4', 'w'); st = o.add_stream('libx264', rate=24); st.width, st.height, st.pix_fmt = W, H, 'yuv420p'; st.options = {'crf': '10', 'preset': 'medium'}
+def write_clip(clip, out, rate=None):
+    from fractions import Fraction
+    rate = Fraction(30 if NATIVE else 24) if rate is None else Fraction(rate); assert len(clip) == NF
+    o = av.open(out + '.tmp.mp4', 'w'); st = o.add_stream('libx264', rate=rate); st.width, st.height, st.pix_fmt = W, H, 'yuv420p'; st.options = {'crf': '10', 'preset': 'medium'}
     for im in clip:
         for pk in st.encode(av.VideoFrame.from_ndarray(im, format='rgb24')): o.mux(pk)
     for pk in st.encode(): o.mux(pk)
     o.close(); os.replace(out + '.tmp.mp4', out)
     with av.open(out) as c:                                                   # what the readers will see
-        s = c.streams.video[0]; k = sum(1 for _ in c.decode(video=0)); assert (k, s.width, s.height) == (NF, W, H) and abs(float(s.average_rate) - FPS) < 1e-6, (out, k, s.width, s.height, s.average_rate)
+        s = c.streams.video[0]; k = sum(1 for _ in c.decode(video=0)); assert (k, s.width, s.height) == (NF, W, H) and abs(float(s.average_rate) - float(rate)) < 1e-3, (out, k, s.width, s.height, s.average_rate, rate)
 
 
 def grey(x): return cv2.cvtColor(x, cv2.COLOR_RGB2GRAY).astype(np.float32)
@@ -100,7 +108,7 @@ def pair(job):
         ok = mae <= MAXMAE
         if ok and not os.path.exists(out): write_clip(clip, out)
         if not ok and os.path.exists(out): os.remove(out)                     # no frame near 89 is the switch frame: this take is left out (its partner stays)
-        r = dict(stem=stem, video_name=os.path.basename(src), label=cat, scenario=name, view=view, take=take, sid=sid, ok=ok, n=n, fps=round(fps, 3), src_size=list(size), switch_src=idx[REF], src_frames=idx, **checks(clip), **extra)
+        r = dict(stem=stem, video_name=os.path.basename(src), label=cat, scenario=name, view=view, take=take, sid=sid, ok=ok, n=n, fps=round(fps, 3), clip_fps=30.0 if NATIVE else 24.0, src_size=list(size), switch_src=idx[REF], src_frames=idx, **checks(clip), **extra)
         r['switch_mae'] = round(mae, 3)
         if take == 1: ref = grey(clip[REF])
         else: r['pair_mae16'] = round(float(np.abs(grey(clip[REF]) - ref).mean()), 3)
@@ -109,9 +117,11 @@ def pair(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--root', default=PQ); ap.add_argument('--limit', type=int, default=0); a = ap.parse_args()
+    global NATIVE
+    ap = argparse.ArgumentParser(); ap.add_argument('--root', default=''); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--native', action='store_true'); a = ap.parse_args()
+    NATIVE = a.native; os.environ['PIQ_NATIVE'] = '1' if NATIVE else '0'; DEF = PQ + '/nat' if NATIVE else PQ; a.root = a.root or DEF                      # the workers read PIQ_NATIVE (set here) however they are started
     assert os.environ.get('SLURM_JOB_ID'), 'run inside a Slurm job (srcfield/slurm/lpd_piq_clips.sbatch), never on the login node'
-    assert not a.limit or os.path.abspath(a.root) != os.path.abspath(PQ), '--limit is a test: use another --root'
+    assert not a.limit or os.path.abspath(a.root) != os.path.abspath(DEF), '--limit is a test: use another --root'
     cat = {}
     for r in csv.DictReader(open(DESC)):
         m = re.match(r'^(\d{4})_perspective-(left|center|right)_take-([12])_trimmed-(.+)\.mp4$', r['scenario']); assert m, r['scenario']
@@ -142,6 +152,10 @@ def main():
     for r in A:
         if 'switch_mae89' in r: print('SWITCH', r['stem'], r['scenario'], r['view'], 'MAE at 89: %.2f' % r['switch_mae89'], '-> source frame', r['switch_src'], 'MAE %.2f' % r['switch_mae'], 'kept' if r['ok'] else 'LEFT OUT', r['switch_search'])
     R = [r for r in A if r['ok']]; assert all(r['ok'] for r in A if r['take'] == 1), 'a take-1 clip does not show its switch frame at frame 16'
+    if NATIVE:                                                                # the proof of the fix: every clip is 107 consecutive source frames around its switch frame
+        for r in R: assert r['src_frames'] == list(range(r['switch_src'] - REF, r['switch_src'] - REF + NF)) and r['src_frames'][0] >= 0 and r['src_frames'][-1] < r['n'] and r['clip_fps'] == 30.0, r['stem']
+        print('NATIVE: all %d clips are consecutive source frames (no skipped or repeated index), 30 fps, switch frame at clip frame 16' % len(R))
+    else: print('RESAMPLED (30 -> 24 fps, nearest source frame): clips with a skipped source index: %d of %d' % (sum(any(b - c != 1 for c, b in zip(r['src_frames'], r['src_frames'][1:])) for r in R), len(R)))
     with open(a.root + '/piq_set.jsonl.tmp', 'w') as f: f.writelines(json.dumps({k: v for k, v in r.items() if k != 'switch_search'}) + '\n' for r in R)
     os.replace(a.root + '/piq_set.jsonl.tmp', a.root + '/piq_set.jsonl')
     q = lambda k, rs: [round(float(x), 3) for x in np.percentile([r[k] for r in rs], [0, 50, 90, 100])]

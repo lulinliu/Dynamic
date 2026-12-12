@@ -3,7 +3,7 @@
 of 'real | generated', see sample.write_sheet) side by side: one PNG per cell, rows = real + one per arm, columns = the frames. CPU job."""
 import os, sys
 import numpy as np, cv2, av
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; S1 = DW + '/runs/lpd-s1'; h, w = 192, 336
+DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; S1 = os.environ.get('LPD_S1', DW + '/runs/lpd-s1'); h, w = 192, 336
 out, arms, cells = sys.argv[1], sys.argv[2].split(','), [int(c) for c in sys.argv[3].split(',')]
 frames = [int(f) for f in (sys.argv[4] if len(sys.argv) > 4 else '16,30,50,70,90,106').split(',')]
 

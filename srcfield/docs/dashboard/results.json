@@ -1853,6 +1853,2652 @@
    "low": 1.889,
    "high": 1.889,
    "note": "训练中途仍不稳；不给真深度的两次都发散，数字无效"
+  },
+  {
+   "id": "r207",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片 PSNR（73 段，越高越好）",
+   "arm": "不带状态",
+   "low": 23.32,
+   "high": 23.32,
+   "note": ""
+  },
+  {
+   "id": "r208",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片 PSNR（73 段，越高越好）",
+   "arm": "整块，真值状态",
+   "low": 22.27,
+   "high": 22.27,
+   "note": ""
+  },
+  {
+   "id": "r209",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片 PSNR（73 段，越高越好）",
+   "arm": "逐像素，真值状态",
+   "low": 23.33,
+   "high": 23.33,
+   "note": "追平不带状态"
+  },
+  {
+   "id": "r210",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片 PSNR（73 段，越高越好）",
+   "arm": "整块，预测状态",
+   "low": 21.52,
+   "high": 21.52,
+   "note": ""
+  },
+  {
+   "id": "r211",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片 PSNR（73 段，越高越好）",
+   "arm": "逐像素，预测状态",
+   "low": 22.5,
+   "high": 22.5,
+   "note": ""
+  },
+  {
+   "id": "r212",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "不带状态",
+   "low": 4.324,
+   "high": 4.324,
+   "note": ""
+  },
+  {
+   "id": "r213",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "整块，真值状态",
+   "low": 3.622,
+   "high": 3.622,
+   "note": "指标偏向整块"
+  },
+  {
+   "id": "r214",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "逐像素，真值状态",
+   "low": 3.699,
+   "high": 3.699,
+   "note": "40% 的运动物体没轮廓、不动"
+  },
+  {
+   "id": "r215",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "整块，预测状态",
+   "low": 3.935,
+   "high": 3.935,
+   "note": ""
+  },
+  {
+   "id": "r216",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "逐像素，预测状态",
+   "low": 4.03,
+   "high": 4.03,
+   "note": ""
+  },
+  {
+   "id": "r217",
+   "milestone": "M14",
+   "setting": "逐像素搬运对整块搬运：成片的物体位置误差（token，越低越好）",
+   "arm": "真实视频（测量下限）",
+   "low": 3.641,
+   "high": 3.641,
+   "note": ""
+  },
+  {
+   "id": "r218",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "新 WISA 测试：不动",
+   "low": 0.507,
+   "high": 0.507,
+   "note": "294 段"
+  },
+  {
+   "id": "r219",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "新 WISA 测试：只用 NVIDIA 训练",
+   "low": 0.886,
+   "high": 0.886,
+   "note": "比不动差"
+  },
+  {
+   "id": "r220",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "新 WISA 测试：NVIDIA + WISA 119 段",
+   "low": 0.452,
+   "high": 0.452,
+   "note": ""
+  },
+  {
+   "id": "r221",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "Physics-IQ：不动",
+   "low": 0.688,
+   "high": 0.688,
+   "note": "198 段"
+  },
+  {
+   "id": "r222",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "Physics-IQ：只用 NVIDIA 训练",
+   "low": 1.184,
+   "high": 1.184,
+   "note": "比不动差"
+  },
+  {
+   "id": "r223",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差（初步，重采样片段；越低越好）",
+   "arm": "Physics-IQ：NVIDIA + WISA 119 段",
+   "low": 0.702,
+   "high": 0.702,
+   "note": "与不动持平"
+  },
+  {
+   "id": "r224",
+   "milestone": "M15",
+   "setting": "Physics-IQ 两次拍摄互为预测（同一掩码）",
+   "arm": "第二次拍摄当预测",
+   "low": 0.261,
+   "high": 0.261,
+   "note": "指标的现实下限"
+  },
+  {
+   "id": "r225",
+   "milestone": "M15",
+   "setting": "Physics-IQ 两次拍摄互为预测（同一掩码）",
+   "arm": "不动",
+   "low": 0.554,
+   "high": 0.554,
+   "note": ""
+  },
+  {
+   "id": "r226",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "基线",
+   "low": 1.752,
+   "high": 1.752,
+   "note": "训练集 1.11"
+  },
+  {
+   "id": "r227",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "惯性",
+   "low": 1.728,
+   "high": 1.728,
+   "note": "训练集 0.88"
+  },
+  {
+   "id": "r228",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "等效半径",
+   "low": 1.815,
+   "high": 1.815,
+   "note": ""
+  },
+  {
+   "id": "r229",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "半径 + 几何监督",
+   "low": 1.767,
+   "high": 1.767,
+   "note": "半径头与真值相关 0.82"
+  },
+  {
+   "id": "r230",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "对照：真值大小和深度作输入",
+   "low": 1.767,
+   "high": 1.767,
+   "note": "训练集 0.66"
+  },
+  {
+   "id": "r231",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "三项合一",
+   "low": 1.769,
+   "high": 1.769,
+   "note": ""
+  },
+  {
+   "id": "r232",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "4 个假设：打分头选中的",
+   "low": 1.755,
+   "high": 1.755,
+   "note": "选对率 0.36"
+  },
+  {
+   "id": "r233",
+   "milestone": "M16",
+   "setting": "四项改动对状态误差的影响（H3 特征，4 shard，步长 4；越低越好）",
+   "arm": "4 个假设：用真值挑最好的",
+   "low": 1.614,
+   "high": 1.614,
+   "note": "假设间相差 0.65 token"
+  },
+  {
+   "id": "r234",
+   "milestone": "M16",
+   "setting": "误差出在事件前还是事件后（测试，token）",
+   "arm": "事件前（模型）",
+   "low": 0.468,
+   "high": 0.468,
+   "note": "匀速外推 0.43"
+  },
+  {
+   "id": "r235",
+   "milestone": "M16",
+   "setting": "误差出在事件前还是事件后（测试，token）",
+   "arm": "事件后（模型）",
+   "low": 2.14,
+   "high": 2.14,
+   "note": "不动 4.08；占总误差 93%"
+  },
+  {
+   "id": "r236",
+   "milestone": "M16",
+   "setting": "误差出在事件前还是事件后（测试，token）",
+   "arm": "事件后（训练集上）",
+   "low": 1.29,
+   "high": 1.29,
+   "note": "训练集也拟合不了"
+  },
+  {
+   "id": "r237",
+   "milestone": "M16",
+   "setting": "30 fps 数据上的基线（状态误差 / 不动，越低越好）",
+   "arm": "只看运动学，旧数据",
+   "low": 0.489,
+   "high": 0.489,
+   "note": "1.684 / 3.444"
+  },
+  {
+   "id": "r238",
+   "milestone": "M16",
+   "setting": "30 fps 数据上的基线（状态误差 / 不动，越低越好）",
+   "arm": "只看运动学，30 fps",
+   "low": 0.479,
+   "high": 0.479,
+   "note": "1.513 / 3.160"
+  },
+  {
+   "id": "r239",
+   "milestone": "M16",
+   "setting": "30 fps 数据上的基线（状态误差 / 不动，越低越好）",
+   "arm": "H3 特征，旧数据",
+   "low": 0.512,
+   "high": 0.512,
+   "note": "1.762 / 3.444"
+  },
+  {
+   "id": "r240",
+   "milestone": "M16",
+   "setting": "30 fps 数据上的基线（状态误差 / 不动，越低越好）",
+   "arm": "H3 特征，30 fps",
+   "low": 0.488,
+   "high": 0.488,
+   "note": "1.543 / 3.160"
+  },
+  {
+   "id": "r241",
+   "milestone": "M15",
+   "setting": "WISA 数据量：WISA 测试误差 / 不动（越低越好）",
+   "arm": "119 段训练",
+   "low": 0.88,
+   "high": 0.88,
+   "note": "方向余弦约 0.3"
+  },
+  {
+   "id": "r242",
+   "milestone": "M15",
+   "setting": "WISA 数据量：WISA 测试误差 / 不动（越低越好）",
+   "arm": "约 1,000 段训练（新测试 245 段）",
+   "low": 0.69,
+   "high": 0.69,
+   "note": "方向余弦 0.66"
+  },
+  {
+   "id": "r243",
+   "milestone": "M15",
+   "setting": "WISA 数据量：WISA 测试误差 / 不动（越低越好）",
+   "arm": "约 1,000 段训练（原测试 22 段）",
+   "low": 0.74,
+   "high": 0.74,
+   "note": "方向余弦 0.54"
+  },
+  {
+   "id": "r244",
+   "milestone": "M15",
+   "setting": "Physics-IQ：误差 / 不动（越低越好）",
+   "arm": "只用 WISA 约 1,000 段训练",
+   "low": 0.9,
+   "high": 0.9,
+   "note": "从未在 Physics-IQ 上训练"
+  },
+  {
+   "id": "r245",
+   "milestone": "M15",
+   "setting": "Physics-IQ：误差 / 不动（越低越好）",
+   "arm": "同一场景拍两次互为预测",
+   "low": 0.47,
+   "high": 0.47,
+   "note": "现实下限"
+  },
+  {
+   "id": "r246",
+   "milestone": "M18",
+   "setting": "过拟合检查（64 段训练片段，token）",
+   "arm": "训练集误差",
+   "low": 0.093,
+   "high": 0.093,
+   "note": "不动 3.08"
+  },
+  {
+   "id": "r247",
+   "milestone": "M18",
+   "setting": "过拟合检查（64 段训练片段，token）",
+   "arm": "测试误差",
+   "low": 2.54,
+   "high": 2.54,
+   "note": ""
+  },
+  {
+   "id": "r248",
+   "milestone": "M18",
+   "setting": "4 shard 基线训练 24000 步（token）",
+   "arm": "训练集误差",
+   "low": 0.318,
+   "high": 0.318,
+   "note": "8000 步时约 1.1"
+  },
+  {
+   "id": "r249",
+   "milestone": "M18",
+   "setting": "4 shard 基线训练 24000 步（token）",
+   "arm": "测试误差",
+   "low": 1.734,
+   "high": 1.734,
+   "note": "8000 步时 1.762"
+  },
+  {
+   "id": "r250",
+   "milestone": "M18",
+   "setting": "H3 去噪时内部读出（测试，token；521 段、3000 步）",
+   "arm": "H3 冻结 + 读出头",
+   "low": 2.523,
+   "high": 2.523,
+   "note": "不动 3.444"
+  },
+  {
+   "id": "r251",
+   "milestone": "M18",
+   "setting": "H3 去噪时内部读出（测试，token；521 段、3000 步）",
+   "arm": "LoRA + 读出头",
+   "low": 2.621,
+   "high": 2.621,
+   "note": "sigma 0.5 时 2.627"
+  },
+  {
+   "id": "r252",
+   "milestone": "M18",
+   "setting": "H3 去噪时内部读出（测试，token；521 段、3000 步）",
+   "arm": "小状态模型（同数据，约 490 遍）",
+   "low": 1.968,
+   "high": 1.968,
+   "note": ""
+  },
+  {
+   "id": "r253",
+   "milestone": "M17",
+   "setting": "LoRA 验证损失（sigma* = 0.706，16 段）",
+   "arm": "ctrl（不给粗视频）",
+   "low": 0.023,
+   "high": 0.023,
+   "note": "训练前 0.0250"
+  },
+  {
+   "id": "r254",
+   "milestone": "M17",
+   "setting": "LoRA 验证损失（sigma* = 0.706，16 段）",
+   "arm": "read（读粗视频，第 2500 步）",
+   "low": 0.0231,
+   "high": 0.0231,
+   "note": "与 ctrl 相同：预期之外"
+  },
+  {
+   "id": "r255",
+   "milestone": "M17",
+   "setting": "LoRA 验证损失（sigma* = 0.706，16 段）",
+   "arm": "bridge（被钉住的 token）",
+   "low": 0.114,
+   "high": 0.114,
+   "note": "训练前 0.158，预期 < 0.08"
+  },
+  {
+   "id": "r256",
+   "milestone": "M15",
+   "setting": "混合训练：NVIDIA 30 fps + WISA 约 1,000 段",
+   "arm": "NVIDIA 测试（token）",
+   "low": 1.571,
+   "high": 1.571,
+   "note": "只用 NVIDIA 1.543"
+  },
+  {
+   "id": "r257",
+   "milestone": "M15",
+   "setting": "混合训练：NVIDIA 30 fps + WISA 约 1,000 段",
+   "arm": "WISA 新测试（× 不动）",
+   "low": 0.72,
+   "high": 0.72,
+   "note": "只用 WISA 0.69"
+  },
+  {
+   "id": "r258",
+   "milestone": "M15",
+   "setting": "混合训练：NVIDIA 30 fps + WISA 约 1,000 段",
+   "arm": "Physics-IQ（× 不动）",
+   "low": 0.94,
+   "high": 0.94,
+   "note": "只用 WISA 0.90"
+  },
+  {
+   "id": "r259",
+   "milestone": "M19",
+   "setting": "DiT 内状态行，验证 32 段，第 2000 步（token）",
+   "arm": "H3 冻结 + 状态行",
+   "low": 1.6,
+   "high": 1.6,
+   "note": "不动 2.264"
+  },
+  {
+   "id": "r260",
+   "milestone": "M19",
+   "setting": "DiT 内状态行，验证 32 段，第 2000 步（token）",
+   "arm": "外挂读出头（H3 冻结）",
+   "low": 1.648,
+   "high": 1.648,
+   "note": ""
+  },
+  {
+   "id": "r261",
+   "milestone": "M19",
+   "setting": "DiT 内状态行，验证 32 段，第 2000 步（token）",
+   "arm": "外挂读出头（LoRA）",
+   "low": 1.753,
+   "high": 1.753,
+   "note": ""
+  },
+  {
+   "id": "r262",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "不带状态（适配器）",
+   "low": 23.32,
+   "high": 23.32,
+   "note": ""
+  },
+  {
+   "id": "r263",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "不带状态（适配器）",
+   "low": 4.32,
+   "high": 4.32,
+   "note": ""
+  },
+  {
+   "id": "r264",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "不带状态（ctrl-LoRA）",
+   "low": 23.17,
+   "high": 23.17,
+   "note": ""
+  },
+  {
+   "id": "r265",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "不带状态（ctrl-LoRA）",
+   "low": 4.51,
+   "high": 4.51,
+   "note": ""
+  },
+  {
+   "id": "r266",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，适配器",
+   "low": 23.33,
+   "high": 23.33,
+   "note": ""
+  },
+  {
+   "id": "r267",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，适配器",
+   "low": 3.7,
+   "high": 3.7,
+   "note": ""
+  },
+  {
+   "id": "r268",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，bridge-LoRA",
+   "low": 24.58,
+   "high": 24.58,
+   "note": ""
+  },
+  {
+   "id": "r269",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，bridge-LoRA",
+   "low": 3.7,
+   "high": 3.7,
+   "note": ""
+  },
+  {
+   "id": "r270",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，适配器",
+   "low": 22.5,
+   "high": 22.5,
+   "note": ""
+  },
+  {
+   "id": "r271",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，适配器",
+   "low": 4.03,
+   "high": 4.03,
+   "note": ""
+  },
+  {
+   "id": "r272",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，bridge-LoRA",
+   "low": 23.29,
+   "high": 23.29,
+   "note": ""
+  },
+  {
+   "id": "r273",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，bridge-LoRA",
+   "low": 3.98,
+   "high": 3.98,
+   "note": ""
+  },
+  {
+   "id": "r274",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "未训练：真值位置",
+   "low": 0.284,
+   "high": 0.284,
+   "note": ""
+  },
+  {
+   "id": "r275",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "未训练：不给",
+   "low": 0.187,
+   "high": 0.187,
+   "note": ""
+  },
+  {
+   "id": "r276",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "未训练：留在原位",
+   "low": 0.365,
+   "high": 0.365,
+   "note": ""
+  },
+  {
+   "id": "r277",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 500 步：真值位置",
+   "low": 0.103,
+   "high": 0.103,
+   "note": ""
+  },
+  {
+   "id": "r278",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 500 步：不给",
+   "low": 0.124,
+   "high": 0.124,
+   "note": ""
+  },
+  {
+   "id": "r279",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 500 步：留在原位",
+   "low": 0.192,
+   "high": 0.192,
+   "note": ""
+  },
+  {
+   "id": "r280",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "DiT 内状态行（冻结）训练",
+   "low": 2.428,
+   "high": 2.428,
+   "note": ""
+  },
+  {
+   "id": "r281",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "DiT 内状态行（冻结）测试",
+   "low": 2.651,
+   "high": 2.651,
+   "note": ""
+  },
+  {
+   "id": "r282",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "外挂读出头（冻结）训练",
+   "low": 2.185,
+   "high": 2.185,
+   "note": ""
+  },
+  {
+   "id": "r283",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "外挂读出头（冻结）测试",
+   "low": 2.523,
+   "high": 2.523,
+   "note": ""
+  },
+  {
+   "id": "r284",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差 ÷ 不动（混合训练，WISA 约 4,400 段）",
+   "arm": "WISA b",
+   "low": 0.65,
+   "high": 0.65,
+   "note": "1,000 段时 0.72"
+  },
+  {
+   "id": "r285",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差 ÷ 不动（混合训练，WISA 约 4,400 段）",
+   "arm": "WISA d（新）",
+   "low": 0.67,
+   "high": 0.67,
+   "note": ""
+  },
+  {
+   "id": "r286",
+   "milestone": "M15",
+   "setting": "真实视频上的状态误差 ÷ 不动（混合训练，WISA 约 4,400 段）",
+   "arm": "Physics-IQ",
+   "low": 0.87,
+   "high": 0.87,
+   "note": "1,000 段时 0.94；两次拍摄互为预测 0.47"
+  },
+  {
+   "id": "r287",
+   "milestone": "M15",
+   "setting": "混合训练对 NVIDIA 的影响（token）",
+   "arm": "NVIDIA30 + WISA 4,400 段",
+   "low": 1.572,
+   "high": 1.572,
+   "note": "只用 NVIDIA 1.543"
+  },
+  {
+   "id": "r288",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 1,500 步：真值位置",
+   "low": 0.094,
+   "high": 0.094,
+   "note": ""
+  },
+  {
+   "id": "r289",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 1,500 步：不给",
+   "low": 0.121,
+   "high": 0.121,
+   "note": ""
+  },
+  {
+   "id": "r290",
+   "milestone": "M20",
+   "setting": "载体 token，运动处的误差（噪声 0.98，16 段验证）",
+   "arm": "LoRA 1,500 步：留在原位",
+   "low": 0.143,
+   "high": 0.143,
+   "note": ""
+  },
+  {
+   "id": "r291",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,500 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "选层（20/30/40/50）训练",
+   "low": 1.947,
+   "high": 1.947,
+   "note": ""
+  },
+  {
+   "id": "r292",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,500 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "选层 验证",
+   "low": 1.711,
+   "high": 1.711,
+   "note": ""
+  },
+  {
+   "id": "r293",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,500 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "选层 验证（噪声 0.7）",
+   "low": 1.386,
+   "high": 1.386,
+   "note": ""
+  },
+  {
+   "id": "r294",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,500 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "rank 64 + lr 3e-4 训练",
+   "low": 1.981,
+   "high": 1.981,
+   "note": ""
+  },
+  {
+   "id": "r295",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,500 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "rank 64 + lr 3e-4 验证",
+   "low": 1.634,
+   "high": 1.634,
+   "note": ""
+  },
+  {
+   "id": "r296",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,000 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "动力学 token 原版 训练",
+   "low": 2.894,
+   "high": 2.894,
+   "note": ""
+  },
+  {
+   "id": "r297",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,000 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "动力学 token 原版 验证",
+   "low": 2.221,
+   "high": 2.221,
+   "note": ""
+  },
+  {
+   "id": "r298",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,000 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "动力学 token 原版 验证（噪声 0.3）",
+   "low": 2.242,
+   "high": 2.242,
+   "note": ""
+  },
+  {
+   "id": "r299",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,000 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "选层 训练",
+   "low": 2.203,
+   "high": 2.203,
+   "note": ""
+  },
+  {
+   "id": "r300",
+   "milestone": "M21",
+   "setting": "DiT 内读状态，第 1,000 步（token；不动：训练 2.95 / 验证 2.26）",
+   "arm": "选层 验证",
+   "low": 1.627,
+   "high": 1.627,
+   "note": ""
+  },
+  {
+   "id": "r301",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "运动加权 LoRA 训练",
+   "low": 2.013,
+   "high": 2.013,
+   "note": ""
+  },
+  {
+   "id": "r302",
+   "milestone": "M19",
+   "setting": "H3 在环读状态：训练 / 测试误差（token，521 段 × 6 遍；不动 3.45）",
+   "arm": "运动加权 LoRA 测试",
+   "low": 2.258,
+   "high": 2.258,
+   "note": ""
+  },
+  {
+   "id": "r303",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，混合粒度 + bridge-LoRA",
+   "low": 24.41,
+   "high": 24.41,
+   "note": ""
+  },
+  {
+   "id": "r304",
+   "milestone": "M22",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，混合粒度 + bridge-LoRA",
+   "low": 3.73,
+   "high": 3.73,
+   "note": ""
+  },
+  {
+   "id": "r305",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，混合粒度 + bridge-LoRA",
+   "low": 23.2,
+   "high": 23.2,
+   "note": ""
+  },
+  {
+   "id": "r306",
+   "milestone": "M22",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，混合粒度 + bridge-LoRA",
+   "low": 3.98,
+   "high": 3.98,
+   "note": ""
+  },
+  {
+   "id": "r307",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，read-LoRA",
+   "low": 23.16,
+   "high": 23.16,
+   "note": ""
+  },
+  {
+   "id": "r308",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，read-LoRA",
+   "low": 4.47,
+   "high": 4.47,
+   "note": ""
+  },
+  {
+   "id": "r309",
+   "milestone": "M17",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，read-LoRA",
+   "low": 23.09,
+   "high": 23.09,
+   "note": ""
+  },
+  {
+   "id": "r310",
+   "milestone": "M17",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，read-LoRA",
+   "low": 4.44,
+   "high": 4.44,
+   "note": ""
+  },
+  {
+   "id": "r311",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "真实视频经 VAE 重建（上限）",
+   "low": 78.83,
+   "high": 78.83,
+   "note": ""
+  },
+  {
+   "id": "r312",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "真实视频第二次拍摄",
+   "low": 77.2,
+   "high": 77.2,
+   "note": ""
+  },
+  {
+   "id": "r313",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "静止画面",
+   "low": 29.07,
+   "high": 29.07,
+   "note": ""
+  },
+  {
+   "id": "r314",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "冻结 H3",
+   "low": 29.84,
+   "high": 29.84,
+   "note": ""
+  },
+  {
+   "id": "r315",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "普通微调 LoRA",
+   "low": 44.73,
+   "high": 44.73,
+   "note": ""
+  },
+  {
+   "id": "r316",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "只读最后一层（基线）",
+   "low": 2.237,
+   "high": 2.237,
+   "note": "训练 2.01"
+  },
+  {
+   "id": "r317",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 20/30/40/50 层",
+   "low": 2.183,
+   "high": 2.183,
+   "note": "训练 2.00；未来可见 0.7 时 1.92"
+  },
+  {
+   "id": "r318",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "rank 64 + lr 3e-4",
+   "low": 2.186,
+   "high": 2.186,
+   "note": "训练 1.89"
+  },
+  {
+   "id": "r319",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "小状态模型（DiT 外）",
+   "low": 1.97,
+   "high": 1.97,
+   "note": ""
+  },
+  {
+   "id": "r320",
+   "milestone": "M21",
+   "setting": "DiT 内状态，第 2,500 步验证（32 段，token；不动 2.26）",
+   "arm": "状态行，只读最后一层",
+   "low": 1.506,
+   "high": 1.506,
+   "note": "32 段验证子集，排名与测试集相反，勿用于比较"
+  },
+  {
+   "id": "r321",
+   "milestone": "M21",
+   "setting": "DiT 内状态，第 2,500 步验证（32 段，token；不动 2.26）",
+   "arm": "状态行，读四层",
+   "low": 1.44,
+   "high": 1.44,
+   "note": "32 段验证子集，排名与测试集相反，勿用于比较"
+  },
+  {
+   "id": "r322",
+   "milestone": "M21",
+   "setting": "DiT 内状态，第 2,500 步验证（32 段，token；不动 2.26）",
+   "arm": "动力学 token，1 遍",
+   "low": 1.355,
+   "high": 1.355,
+   "note": "32 段验证子集，排名与测试集相反，勿用于比较"
+  },
+  {
+   "id": "r323",
+   "milestone": "M21",
+   "setting": "DiT 内状态，第 2,500 步验证（32 段，token；不动 2.26）",
+   "arm": "动力学 token，3 遍细化",
+   "low": 1.605,
+   "high": 1.605,
+   "note": "多遍更差：反常；32 段验证子集，排名与测试集相反，勿用于比较"
+  },
+  {
+   "id": "r324",
+   "milestone": "M21",
+   "setting": "DiT 内状态，第 2,500 步验证（32 段，token；不动 2.26）",
+   "arm": "动力学 token，未来可见 0.5",
+   "low": 1.645,
+   "high": 1.645,
+   "note": "比只看上下文差：反常；32 段验证子集，排名与测试集相反，勿用于比较"
+  },
+  {
+   "id": "r325",
+   "milestone": "M21",
+   "setting": "64 段过拟合检查，第 500 步训练误差（token；不动 4.38）",
+   "arm": "状态行",
+   "low": 1.985,
+   "high": 1.985,
+   "note": ""
+  },
+  {
+   "id": "r326",
+   "milestone": "M21",
+   "setting": "64 段过拟合检查，第 500 步训练误差（token；不动 4.38）",
+   "arm": "动力学 token 原版",
+   "low": 2.3,
+   "high": 2.3,
+   "note": ""
+  },
+  {
+   "id": "r327",
+   "milestone": "M21",
+   "setting": "64 段过拟合检查，第 500 步训练误差（token；不动 4.38）",
+   "arm": "动力学 token 改版（读修正量）",
+   "low": 3.8,
+   "high": 3.8,
+   "note": "假设被否定，已取消"
+  },
+  {
+   "id": "r328",
+   "milestone": "M20",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，载体 token",
+   "low": 23.8,
+   "high": 23.8,
+   "note": ""
+  },
+  {
+   "id": "r329",
+   "milestone": "M20",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，载体 token",
+   "low": 3.73,
+   "high": 3.73,
+   "note": ""
+  },
+  {
+   "id": "r330",
+   "milestone": "M20",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，载体 token",
+   "low": 22.95,
+   "high": 22.95,
+   "note": ""
+  },
+  {
+   "id": "r331",
+   "milestone": "M20",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，载体 token",
+   "low": 4.0,
+   "high": 4.0,
+   "note": ""
+  },
+  {
+   "id": "r332",
+   "milestone": "M20",
+   "setting": "位移反事实：物体路程相对原样的比值（125 个物体）",
+   "arm": "载体 token，位移 ×0",
+   "low": 0.063,
+   "high": 0.063,
+   "note": "bridge LoRA 0.01"
+  },
+  {
+   "id": "r333",
+   "milestone": "M20",
+   "setting": "位移反事实：物体路程相对原样的比值（125 个物体）",
+   "arm": "载体 token，位移 ×1.5",
+   "low": 0.986,
+   "high": 0.986,
+   "note": "bridge LoRA 1.07；不会多走"
+  },
+  {
+   "id": "r334",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "载体 LoRA，不放载体",
+   "low": 44.54,
+   "high": 44.54,
+   "note": ""
+  },
+  {
+   "id": "r335",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "载体 LoRA + 跟踪得到的真实状态",
+   "low": 49.15,
+   "high": 49.15,
+   "note": "配对差 +4.61，区间 +2.24 到 +7.04"
+  },
+  {
+   "id": "r336",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "载体 LoRA，token 不动",
+   "low": 35.81,
+   "high": 35.81,
+   "note": "配对差 −8.73"
+  },
+  {
+   "id": "r337",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token（RoPE）原版",
+   "low": 2.441,
+   "high": 2.441,
+   "note": "训练 2.18；验证集上是 1.33（排名被验证集带偏）"
+  },
+  {
+   "id": "r338",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token，3 遍细化",
+   "low": 2.866,
+   "high": 2.866,
+   "note": "多遍更差"
+  },
+  {
+   "id": "r339",
+   "milestone": "M21",
+   "setting": "64 段过拟合检查，最终测试误差（token；不动 3.44）",
+   "arm": "状态行",
+   "low": 3.025,
+   "high": 3.025,
+   "note": "训练 0.76"
+  },
+  {
+   "id": "r340",
+   "milestone": "M21",
+   "setting": "64 段过拟合检查，最终测试误差（token；不动 3.44）",
+   "arm": "动力学 token 原版",
+   "low": 3.331,
+   "high": 3.331,
+   "note": "训练 1.65"
+  },
+  {
+   "id": "r341",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "跨粒度载体 LoRA，不放载体",
+   "low": 45.0,
+   "high": 45.0,
+   "note": ""
+  },
+  {
+   "id": "r342",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "跨粒度载体 LoRA + 跟踪状态",
+   "low": 50.8,
+   "high": 50.8,
+   "note": "配对差 +5.80（+3.16 到 +8.61）"
+  },
+  {
+   "id": "r343",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，跨粒度载体",
+   "low": 23.74,
+   "high": 23.74,
+   "note": ""
+  },
+  {
+   "id": "r344",
+   "milestone": "M22",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "真值状态，跨粒度载体",
+   "low": 3.7,
+   "high": 3.7,
+   "note": "跟随 0.62"
+  },
+  {
+   "id": "r345",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，跨粒度载体",
+   "low": 22.99,
+   "high": 22.99,
+   "note": ""
+  },
+  {
+   "id": "r346",
+   "milestone": "M22",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "预测状态，跨粒度载体",
+   "low": 3.99,
+   "high": 3.99,
+   "note": "跟随 0.57"
+  },
+  {
+   "id": "r347",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读四层 + rank 64 / lr 3e-4",
+   "low": 2.162,
+   "high": 2.162,
+   "note": "训练 1.94"
+  },
+  {
+   "id": "r348",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 30 + 50 层",
+   "low": 2.316,
+   "high": 2.316,
+   "note": "训练 2.17"
+  },
+  {
+   "id": "r349",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token + 蒸馏",
+   "low": 2.342,
+   "high": 2.342,
+   "note": "训练 2.23；3 遍 2.70"
+  },
+  {
+   "id": "r350",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 20 + 50 层",
+   "low": 2.278,
+   "high": 2.278,
+   "note": "训练 2.16"
+  },
+  {
+   "id": "r351",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 40 + 50 层",
+   "low": 2.159,
+   "high": 2.159,
+   "note": "训练 1.96；未来可见 0.7 时 1.88"
+  },
+  {
+   "id": "r352",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读四层 + 师生蒸馏",
+   "low": 2.179,
+   "high": 2.179,
+   "note": "训练 1.95"
+  },
+  {
+   "id": "r353",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "预测状态，跨粒度 bridge LoRA（混合粗视频）",
+   "low": 23.42,
+   "high": 23.42,
+   "note": "位置误差 4.01，跟随 0.60"
+  },
+  {
+   "id": "r354",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态（3,000 步）→ 跨粒度载体",
+   "low": 22.9,
+   "high": 22.9,
+   "note": "外部状态 22.99"
+  },
+  {
+   "id": "r355",
+   "milestone": "M24",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "DiT 内状态（3,000 步）→ 跨粒度载体",
+   "low": 4.19,
+   "high": 4.19,
+   "note": "外部状态 3.99；跟随 0.61"
+  },
+  {
+   "id": "r356",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态（3,000 步）→ 跨粒度 bridge",
+   "low": 22.37,
+   "high": 22.37,
+   "note": "外部状态 23.42；26 段有静止物体被误判"
+  },
+  {
+   "id": "r357",
+   "milestone": "M24",
+   "setting": "成片物体位置误差（token；真实视频 3.64）",
+   "arm": "DiT 内状态（3,000 步）→ 跨粒度 bridge",
+   "low": 4.13,
+   "high": 4.13,
+   "note": "外部状态 4.01"
+  },
+  {
+   "id": "r358",
+   "milestone": "M22",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "真值状态，跨粒度 bridge LoRA（混合粗视频）",
+   "low": 24.68,
+   "high": 24.68,
+   "note": "位置误差 3.66，跟随 0.635"
+  },
+  {
+   "id": "r359",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "跨粒度载体 LoRA，token 不动",
+   "low": 36.52,
+   "high": 36.52,
+   "note": "配对差 −8.47"
+  },
+  {
+   "id": "r360",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，原生 30 fps，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "普通微调 LoRA",
+   "low": 45.69,
+   "high": 45.69,
+   "note": "配对差 +0.59（−1.10 到 +2.13）"
+  },
+  {
+   "id": "r361",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，原生 30 fps，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "30 fps 载体 LoRA，不放载体",
+   "low": 45.1,
+   "high": 45.1,
+   "note": "基准"
+  },
+  {
+   "id": "r362",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，原生 30 fps，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "30 fps 载体 LoRA + 跟踪状态",
+   "low": 52.58,
+   "high": 52.58,
+   "note": "配对差 +7.48（+4.60 到 +10.46）"
+  },
+  {
+   "id": "r363",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，原生 30 fps，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "30 fps 载体 LoRA + 预测状态（门槛 0.5）",
+   "low": 43.45,
+   "high": 43.45,
+   "note": "配对差 −1.65（−4.15 到 +0.65）"
+  },
+  {
+   "id": "r364",
+   "milestone": "M23",
+   "setting": "Physics-IQ Verified 分数（×100，198 个视角，原生 30 fps，前 3.75 秒；只在我们的版本之间可比）",
+   "arm": "30 fps 载体 LoRA + 预测状态（门槛 0）",
+   "low": 42.29,
+   "high": 42.29,
+   "note": "配对差 −2.80（−5.91 到 +0.09）"
+  },
+  {
+   "id": "r365",
+   "milestone": "M20",
+   "setting": "30 fps 成片 PSNR（73 段测试片段）",
+   "arm": "冻结 H3",
+   "low": 19.28,
+   "high": 19.28,
+   "note": ""
+  },
+  {
+   "id": "r366",
+   "milestone": "M20",
+   "setting": "30 fps 成片 PSNR（73 段测试片段）",
+   "arm": "30 fps 载体 + 真值状态",
+   "low": 24.3,
+   "high": 24.3,
+   "note": "跟随 0.62"
+  },
+  {
+   "id": "r367",
+   "milestone": "M20",
+   "setting": "30 fps 成片 PSNR（73 段测试片段）",
+   "arm": "30 fps 载体 + 预测状态",
+   "low": 23.37,
+   "high": 23.37,
+   "note": "跟随 0.57"
+  },
+  {
+   "id": "r368",
+   "milestone": "M20",
+   "setting": "30 fps 成片物体位置误差（token；真实视频 3.05，不动 4.96）",
+   "arm": "冻结 H3",
+   "low": 4.36,
+   "high": 4.36,
+   "note": ""
+  },
+  {
+   "id": "r369",
+   "milestone": "M20",
+   "setting": "30 fps 成片物体位置误差（token；真实视频 3.05，不动 4.96）",
+   "arm": "30 fps 载体 + 真值状态",
+   "low": 3.14,
+   "high": 3.14,
+   "note": ""
+  },
+  {
+   "id": "r370",
+   "milestone": "M20",
+   "setting": "30 fps 成片物体位置误差（token；真实视频 3.05，不动 4.96）",
+   "arm": "30 fps 载体 + 预测状态",
+   "low": 3.38,
+   "high": 3.38,
+   "note": ""
+  },
+  {
+   "id": "r371",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token + 自条件，1 遍",
+   "low": 2.378,
+   "high": 2.378,
+   "note": "训练 2.18"
+  },
+  {
+   "id": "r372",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token + 自条件，3 遍",
+   "low": 2.61,
+   "high": 2.61,
+   "note": "不加自条件 2.87"
+  },
+  {
+   "id": "r373",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "输入 latent（不过 H3）",
+   "low": 3.05,
+   "high": 3.05,
+   "note": ""
+  },
+  {
+   "id": "r374",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 1.0（未来纯噪声），第 36 层",
+   "low": 2.178,
+   "high": 2.178,
+   "note": ""
+  },
+  {
+   "id": "r375",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 0.95，第 36 层",
+   "low": 2.099,
+   "high": 2.099,
+   "note": ""
+  },
+  {
+   "id": "r376",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 0.85，第 39 层",
+   "low": 1.98,
+   "high": 1.98,
+   "note": ""
+  },
+  {
+   "id": "r377",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 0.7，第 35 层",
+   "low": 1.909,
+   "high": 1.909,
+   "note": ""
+  },
+  {
+   "id": "r378",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 0.4，第 35 层",
+   "low": 1.882,
+   "high": 1.882,
+   "note": ""
+  },
+  {
+   "id": "r379",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "噪声 0.1，第 35 层",
+   "low": 1.924,
+   "high": 1.924,
+   "note": ""
+  },
+  {
+   "id": "r380",
+   "milestone": "M25",
+   "setting": "H3 探针：未来轨迹误差，冻结 H3 + 单层线性探针，上下文 token（30 fps 测试，token；不动 3.16）",
+   "arm": "外部小状态模型（4 倍数据）",
+   "low": 1.543,
+   "high": 1.543,
+   "note": ""
+  },
+  {
+   "id": "r381",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "线性，单层（最好的一层）",
+   "low": 2.362,
+   "high": 2.362,
+   "note": ""
+  },
+  {
+   "id": "r382",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "线性，第 24 + 36 + 42 层",
+   "low": 2.252,
+   "high": 2.252,
+   "note": ""
+  },
+  {
+   "id": "r383",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "小 MLP，第 36 层",
+   "low": 2.173,
+   "high": 2.173,
+   "note": ""
+  },
+  {
+   "id": "r384",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "小 MLP，只给看见的运动（不用 H3）",
+   "low": 2.337,
+   "high": 2.337,
+   "note": ""
+  },
+  {
+   "id": "r385",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "小 MLP，三层 + 看见的运动",
+   "low": 2.101,
+   "high": 2.101,
+   "note": "30 fps 集上 1.92"
+  },
+  {
+   "id": "r386",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "LoRA 状态行，3,000 步",
+   "low": 2.159,
+   "high": 2.159,
+   "note": "训练 1.96"
+  },
+  {
+   "id": "r387",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "LoRA 状态行，12,000 步",
+   "low": 2.113,
+   "high": 2.113,
+   "note": "训练 1.82；最好在第 4,000 步"
+  },
+  {
+   "id": "r388",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（24 fps 测试，未来纯噪声，token；不动 3.44）",
+   "arm": "外部小状态模型（同样 521 段）",
+   "low": 1.97,
+   "high": 1.97,
+   "note": ""
+  },
+  {
+   "id": "r389",
+   "milestone": "M25",
+   "setting": "verifier：同一段片段的两个成片版本里谁的物体位置更准，成对准确率（18 个版本 × 73 段）",
+   "arm": "输入 latent",
+   "low": 0.65,
+   "high": 0.65,
+   "note": ""
+  },
+  {
+   "id": "r390",
+   "milestone": "M25",
+   "setting": "verifier：同一段片段的两个成片版本里谁的物体位置更准，成对准确率（18 个版本 × 73 段）",
+   "arm": "第 34–42 层（各噪声强度）",
+   "low": 0.71,
+   "high": 0.75,
+   "note": "标签是光流量的位置误差"
+  },
+  {
+   "id": "r391",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 40 + 50 层，12,000 步长训练",
+   "low": 2.113,
+   "high": 2.113,
+   "note": "训练 1.82；验证最好在第 4,000 步"
+  },
+  {
+   "id": "r392",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 40 + 50 层 + “动 / 不动”输出",
+   "low": 2.138,
+   "high": 2.138,
+   "note": "训练 1.92"
+  },
+  {
+   "id": "r393",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态 + 自己的“动 / 不动”门槛 → 跨粒度载体",
+   "low": 22.79,
+   "high": 22.79,
+   "note": "不加门槛 22.90"
+  },
+  {
+   "id": "r394",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态 + 自己的“动 / 不动”门槛 → 跨粒度 bridge",
+   "low": 22.43,
+   "high": 22.43,
+   "note": "不加门槛 22.37；预期 ≥ 23.0 没达到；外部状态 23.42"
+  },
+  {
+   "id": "r395",
+   "milestone": "M20",
+   "setting": "30 fps 成片 PSNR（73 段测试片段）",
+   "arm": "30 fps 跨粒度 bridge + 预测状态",
+   "low": 23.82,
+   "high": 23.82,
+   "note": ""
+  },
+  {
+   "id": "r396",
+   "milestone": "M20",
+   "setting": "30 fps 成片物体位置误差（token；真实视频 3.05，不动 4.96）",
+   "arm": "30 fps 跨粒度 bridge + 预测状态",
+   "low": 3.309,
+   "high": 3.309,
+   "note": ""
+  },
+  {
+   "id": "r397",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "真实视频",
+   "low": 1.0,
+   "high": 1.0,
+   "note": ""
+  },
+  {
+   "id": "r398",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "真实视频经 VAE",
+   "low": 0.951,
+   "high": 0.951,
+   "note": ""
+  },
+  {
+   "id": "r399",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度 bridge + 真状态",
+   "low": 0.311,
+   "high": 0.311,
+   "note": "台球 0.67"
+  },
+  {
+   "id": "r400",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "载体 + 真状态",
+   "low": 0.277,
+   "high": 0.277,
+   "note": "台球 0.60"
+  },
+  {
+   "id": "r401",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度 bridge + 预测状态（外部小模型）",
+   "low": 0.226,
+   "high": 0.226,
+   "note": "台球 0.46"
+  },
+  {
+   "id": "r402",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "载体 + 预测状态（外部小模型）",
+   "low": 0.212,
+   "high": 0.212,
+   "note": "台球 0.41"
+  },
+  {
+   "id": "r403",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "普通微调，不给状态",
+   "low": 0.198,
+   "high": 0.198,
+   "note": "台球 0.33"
+  },
+  {
+   "id": "r404",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度 bridge + DiT 内状态",
+   "low": 0.189,
+   "high": 0.189,
+   "note": ""
+  },
+  {
+   "id": "r405",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度载体 + DiT 内状态",
+   "low": 0.182,
+   "high": 0.182,
+   "note": ""
+  },
+  {
+   "id": "r406",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "冻结 H3",
+   "low": 0.176,
+   "high": 0.176,
+   "note": ""
+  },
+  {
+   "id": "r407",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "静止画面",
+   "low": 0.147,
+   "high": 0.147,
+   "note": ""
+  },
+  {
+   "id": "r408",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "真实视频经 VAE",
+   "low": 0.957,
+   "high": 0.957,
+   "note": ""
+  },
+  {
+   "id": "r409",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "30 fps 载体 + 真状态",
+   "low": 0.331,
+   "high": 0.331,
+   "note": ""
+  },
+  {
+   "id": "r410",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "30 fps 跨粒度 bridge + 预测状态",
+   "low": 0.262,
+   "high": 0.262,
+   "note": ""
+  },
+  {
+   "id": "r411",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "30 fps 载体 + 预测状态",
+   "low": 0.243,
+   "high": 0.243,
+   "note": ""
+  },
+  {
+   "id": "r412",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "冻结 H3",
+   "low": 0.2,
+   "high": 0.2,
+   "note": ""
+  },
+  {
+   "id": "r413",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "静止画面",
+   "low": 0.166,
+   "high": 0.166,
+   "note": ""
+  },
+  {
+   "id": "r414",
+   "milestone": "M26",
+   "setting": "真状态下的命中率，按物体类型（36 段诊断，位移 32–120 px 的物体）",
+   "arm": "只平移的物体（28%），跨粒度 bridge",
+   "low": 0.423,
+   "high": 0.423,
+   "note": "冻结 H3 0.20"
+  },
+  {
+   "id": "r415",
+   "milestone": "M26",
+   "setting": "真状态下的命中率，按物体类型（36 段诊断，位移 32–120 px 的物体）",
+   "arm": "只平移的物体，载体",
+   "low": 0.351,
+   "high": 0.351,
+   "note": ""
+  },
+  {
+   "id": "r416",
+   "milestone": "M26",
+   "setting": "真状态下的命中率，按物体类型（36 段诊断，位移 32–120 px 的物体）",
+   "arm": "外观变了的物体（72%），跨粒度 bridge",
+   "low": 0.094,
+   "high": 0.094,
+   "note": "冻结 H3 0.07"
+  },
+  {
+   "id": "r417",
+   "milestone": "M26",
+   "setting": "真状态下的命中率，按物体类型（36 段诊断，位移 32–120 px 的物体）",
+   "arm": "外观变了的物体，载体",
+   "low": 0.094,
+   "high": 0.094,
+   "note": ""
+  },
+  {
+   "id": "r418",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（30 fps 测试，未来纯噪声，token；不动 3.16）",
+   "arm": "小 MLP 三层 + 看见的运动，521 段",
+   "low": 1.916,
+   "high": 1.916,
+   "note": ""
+  },
+  {
+   "id": "r419",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（30 fps 测试，未来纯噪声，token；不动 3.16）",
+   "arm": "小 MLP 三层 + 看见的运动，3,221 段",
+   "low": 1.799,
+   "high": 1.799,
+   "note": ""
+  },
+  {
+   "id": "r420",
+   "milestone": "M25",
+   "setting": "读出头对照：H3 冻结，只换读法（30 fps 测试，未来纯噪声，token；不动 3.16）",
+   "arm": "外部小状态模型（4 倍数据）",
+   "low": 1.543,
+   "high": 1.543,
+   "note": ""
+  },
+  {
+   "id": "r421",
+   "milestone": "M25",
+   "setting": "verifier：同一段片段的两个成片版本里谁的物体位置更准，成对准确率（18 个版本 × 73 段）",
+   "arm": "真值掩码标签：输入 latent",
+   "low": 0.525,
+   "high": 0.551,
+   "note": ""
+  },
+  {
+   "id": "r422",
+   "milestone": "M25",
+   "setting": "verifier：同一段片段的两个成片版本里谁的物体位置更准，成对准确率（18 个版本 × 73 段）",
+   "arm": "真值掩码标签：第 29 / 39 层",
+   "low": 0.688,
+   "high": 0.697,
+   "note": ""
+  },
+  {
+   "id": "r423",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态（12,000 步）→ 跨粒度载体",
+   "low": 22.85,
+   "high": 22.85,
+   "note": ""
+  },
+  {
+   "id": "r424",
+   "milestone": "M24",
+   "setting": "成片 PSNR（73 段测试片段）",
+   "arm": "DiT 内状态（12,000 步）→ 跨粒度 bridge",
+   "low": 22.58,
+   "high": 22.58,
+   "note": ""
+  },
+  {
+   "id": "r425",
+   "milestone": "M20",
+   "setting": "30 fps 成片 PSNR（73 段测试片段）",
+   "arm": "30 fps 跨粒度 bridge + 真状态",
+   "low": 25.03,
+   "high": 25.03,
+   "note": ""
+  },
+  {
+   "id": "r426",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度载体 + DiT 内状态（12,000 步）",
+   "low": 0.178,
+   "high": 0.178,
+   "note": ""
+  },
+  {
+   "id": "r427",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度 bridge + DiT 内状态（12,000 步）",
+   "low": 0.18,
+   "high": 0.18,
+   "note": ""
+  },
+  {
+   "id": "r428",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度载体 + DiT 内状态 + 门槛",
+   "low": 0.187,
+   "high": 0.187,
+   "note": ""
+  },
+  {
+   "id": "r429",
+   "milestone": "M26",
+   "setting": "命中率：运动物体被找到且在 1 个 token 内的比例（真值掩码评测，24 fps，72 段）",
+   "arm": "跨粒度 bridge + DiT 内状态 + 门槛",
+   "low": 0.172,
+   "high": 0.172,
+   "note": ""
+  },
+  {
+   "id": "r430",
+   "milestone": "M26",
+   "setting": "命中率（真值掩码评测，30 fps，72 段）",
+   "arm": "30 fps 跨粒度 bridge + 真状态",
+   "low": 0.354,
+   "high": 0.354,
+   "note": ""
+  },
+  {
+   "id": "r431",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 36 + 42 层（不读最后一层）",
+   "low": 2.14,
+   "high": 2.14,
+   "note": "训练 1.96"
+  },
+  {
+   "id": "r432",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "读 36 + 42 + 50 层",
+   "low": 2.2,
+   "high": 2.2,
+   "note": "训练 1.97"
+  },
+  {
+   "id": "r433",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "逐物体 MLP，只给看见的运动",
+   "low": 1.974,
+   "high": 1.974,
+   "note": ""
+  },
+  {
+   "id": "r434",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "逐物体 MLP，H3 三层 + 运动",
+   "low": 1.799,
+   "high": 1.799,
+   "note": ""
+  },
+  {
+   "id": "r435",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "物体互相注意，只给看见的运动（不用 H3）",
+   "low": 1.603,
+   "high": 1.603,
+   "note": "521 段时 1.86"
+  },
+  {
+   "id": "r436",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "物体互相注意，H3 三层和运动拼成一个输入",
+   "low": 1.798,
+   "high": 1.798,
+   "note": ""
+  },
+  {
+   "id": "r437",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "物体互相注意，运动一路 + H3 第 36 层一路",
+   "low": 1.617,
+   "high": 1.617,
+   "note": ""
+  },
+  {
+   "id": "r438",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "物体互相注意，运动一路 + H3 三层一路",
+   "low": 1.704,
+   "high": 1.704,
+   "note": ""
+  },
+  {
+   "id": "r439",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "不给运动：物体互相注意，只给位置",
+   "low": 2.608,
+   "high": 2.608,
+   "note": ""
+  },
+  {
+   "id": "r440",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（30 fps，3,221 段训练，token；不动 3.16，外部小模型 1.54）",
+   "arm": "不给运动：物体互相注意，位置 + H3 三层",
+   "low": 1.804,
+   "high": 1.804,
+   "note": ""
+  },
+  {
+   "id": "r441",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（24 fps，521 段训练，token；不动 3.44，外部小模型 1.97）",
+   "arm": "逐物体 MLP，只给看见的运动",
+   "low": 2.337,
+   "high": 2.337,
+   "note": ""
+  },
+  {
+   "id": "r442",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（24 fps，521 段训练，token；不动 3.44，外部小模型 1.97）",
+   "arm": "逐物体 MLP，H3 三层 + 运动",
+   "low": 2.101,
+   "high": 2.101,
+   "note": ""
+  },
+  {
+   "id": "r443",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（24 fps，521 段训练，token；不动 3.44，外部小模型 1.97）",
+   "arm": "物体互相注意，只给看见的运动（不用 H3）",
+   "low": 2.062,
+   "high": 2.062,
+   "note": ""
+  },
+  {
+   "id": "r444",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（24 fps，521 段训练，token；不动 3.44，外部小模型 1.97）",
+   "arm": "物体互相注意，运动一路 + H3 三层一路",
+   "low": 2.001,
+   "high": 2.001,
+   "note": ""
+  },
+  {
+   "id": "r445",
+   "milestone": "M25",
+   "setting": "冻结 H3 的读出头，测试轨迹误差（24 fps，521 段训练，token；不动 3.44，外部小模型 1.97）",
+   "arm": "不给运动：物体互相注意，位置 + H3 三层",
+   "low": 2.168,
+   "high": 2.168,
+   "note": ""
+  },
+  {
+   "id": "r446",
+   "milestone": "M21",
+   "setting": "DiT 内状态，最终测试误差（只看上下文，token；不动 3.44）",
+   "arm": "动力学 token，9,000 步",
+   "low": 2.046,
+   "high": 2.046,
+   "note": "训练 1.74；3 遍 2.20"
+  },
+  {
+   "id": "r447",
+   "milestone": "M21",
+   "setting": "30 fps 状态，最终测试误差（只看上下文，token；不动 3.16）",
+   "arm": "DiT 内状态行，521 段",
+   "low": 1.863,
+   "high": 1.863,
+   "note": "训练 1.56"
+  },
+  {
+   "id": "r448",
+   "milestone": "M21",
+   "setting": "30 fps 状态，最终测试误差（只看上下文，token；不动 3.16）",
+   "arm": "DiT 内状态行，4 倍数据",
+   "low": 1.718,
+   "high": 1.718,
+   "note": "训练 1.67"
+  },
+  {
+   "id": "r449",
+   "milestone": "M21",
+   "setting": "30 fps 状态，最终测试误差（只看上下文，token；不动 3.16）",
+   "arm": "冻结 H3 + 物体互相注意的读出头，4 倍数据",
+   "low": 1.603,
+   "high": 1.603,
+   "note": ""
+  },
+  {
+   "id": "r450",
+   "milestone": "M21",
+   "setting": "30 fps 状态，最终测试误差（只看上下文，token；不动 3.16）",
+   "arm": "外部小状态模型，4 倍数据",
+   "low": 1.543,
+   "high": 1.543,
+   "note": ""
+  },
+  {
+   "id": "r451",
+   "milestone": "M25",
+   "setting": "预测落在 1 个 token 内的比例（只看位置；30 fps，3,221 段训练）",
+   "arm": "不预测（当它不动）",
+   "low": 0.321,
+   "high": 0.321,
+   "note": ""
+  },
+  {
+   "id": "r452",
+   "milestone": "M25",
+   "setting": "预测落在 1 个 token 内的比例（只看位置；30 fps，3,221 段训练）",
+   "arm": "逐物体 MLP，只用 H3 第 36 层",
+   "low": 0.424,
+   "high": 0.424,
+   "note": ""
+  },
+  {
+   "id": "r453",
+   "milestone": "M25",
+   "setting": "预测落在 1 个 token 内的比例（只看位置；30 fps，3,221 段训练）",
+   "arm": "逐物体 MLP，只给看见的运动",
+   "low": 0.432,
+   "high": 0.432,
+   "note": ""
+  },
+  {
+   "id": "r454",
+   "milestone": "M25",
+   "setting": "预测落在 1 个 token 内的比例（只看位置；30 fps，3,221 段训练）",
+   "arm": "物体互相注意，只给看见的运动",
+   "low": 0.485,
+   "high": 0.485,
+   "note": ""
+  },
+  {
+   "id": "r455",
+   "milestone": "M25",
+   "setting": "预测落在 1 个 token 内的比例（只看位置；30 fps，3,221 段训练）",
+   "arm": "物体互相注意，运动 + H3 第 36 层",
+   "low": 0.492,
+   "high": 0.492,
+   "note": ""
+  },
+  {
+   "id": "r456",
+   "milestone": "M25",
+   "setting": "被撞动的物体的轨迹误差（30 fps，3,221 段训练，token；不动 2.01）",
+   "arm": "逐物体 MLP，只给看见的运动",
+   "low": 1.825,
+   "high": 1.825,
+   "note": ""
+  },
+  {
+   "id": "r457",
+   "milestone": "M25",
+   "setting": "被撞动的物体的轨迹误差（30 fps，3,221 段训练，token；不动 2.01）",
+   "arm": "逐物体 MLP，只用 H3 第 36 层",
+   "low": 1.469,
+   "high": 1.469,
+   "note": ""
+  },
+  {
+   "id": "r458",
+   "milestone": "M25",
+   "setting": "被撞动的物体的轨迹误差（30 fps，3,221 段训练，token；不动 2.01）",
+   "arm": "物体互相注意，只给位置",
+   "low": 1.339,
+   "high": 1.339,
+   "note": ""
+  },
+  {
+   "id": "r459",
+   "milestone": "M25",
+   "setting": "被撞动的物体的轨迹误差（30 fps，3,221 段训练，token；不动 2.01）",
+   "arm": "物体互相注意，只给看见的运动",
+   "low": 1.167,
+   "high": 1.167,
+   "note": ""
+  },
+  {
+   "id": "r460",
+   "milestone": "M25",
+   "setting": "被撞动的物体的轨迹误差（30 fps，3,221 段训练，token；不动 2.01）",
+   "arm": "物体互相注意，运动 + H3 第 36 层",
+   "low": 1.269,
+   "high": 1.269,
+   "note": ""
+  },
+  {
+   "id": "r461",
+   "milestone": "M27",
+   "setting": "预测落在 1 个 token 内的比例，多条候选（30 fps，3,221 段训练，只给位置和看见的运动）",
+   "arm": "一条轨迹",
+   "low": 0.485,
+   "high": 0.485,
+   "note": ""
+  },
+  {
+   "id": "r462",
+   "milestone": "M27",
+   "setting": "预测落在 1 个 token 内的比例，多条候选（30 fps，3,221 段训练，只给位置和看见的运动）",
+   "arm": "4 条，头自己排第一的",
+   "low": 0.474,
+   "high": 0.474,
+   "note": ""
+  },
+  {
+   "id": "r463",
+   "milestone": "M27",
+   "setting": "预测落在 1 个 token 内的比例，多条候选（30 fps，3,221 段训练，只给位置和看见的运动）",
+   "arm": "4 条里最接近真值的",
+   "low": 0.658,
+   "high": 0.658,
+   "note": "事后挑的上限"
+  },
+  {
+   "id": "r464",
+   "milestone": "M27",
+   "setting": "预测落在 1 个 token 内的比例，多条候选（30 fps，3,221 段训练，只给位置和看见的运动）",
+   "arm": "8 条里最接近真值的",
+   "low": 0.73,
+   "high": 0.73,
+   "note": "事后挑的上限"
+  },
+  {
+   "id": "r465",
+   "milestone": "M27",
+   "setting": "一条轨迹的命中率随时间（30 fps，3,221 段训练）",
+   "arm": "上下文后第 4 帧",
+   "low": 0.95,
+   "high": 0.95,
+   "note": ""
+  },
+  {
+   "id": "r466",
+   "milestone": "M27",
+   "setting": "一条轨迹的命中率随时间（30 fps，3,221 段训练）",
+   "arm": "第 12 帧",
+   "low": 0.72,
+   "high": 0.72,
+   "note": ""
+  },
+  {
+   "id": "r467",
+   "milestone": "M27",
+   "setting": "一条轨迹的命中率随时间（30 fps，3,221 段训练）",
+   "arm": "第 28 帧",
+   "low": 0.38,
+   "high": 0.38,
+   "note": ""
+  },
+  {
+   "id": "r468",
+   "milestone": "M27",
+   "setting": "一条轨迹的命中率随时间（30 fps，3,221 段训练）",
+   "arm": "第 68 帧",
+   "low": 0.23,
+   "high": 0.23,
+   "note": ""
+  },
+  {
+   "id": "r469",
+   "milestone": "M27",
+   "setting": "谁会被撞（AUC，静止的测试物体 802 个，其中 164 个被撞动）",
+   "arm": "只从 H3 第 36 层读（521 段）",
+   "low": 0.75,
+   "high": 0.75,
+   "note": ""
+  },
+  {
+   "id": "r470",
+   "milestone": "M27",
+   "setting": "谁会被撞（AUC，静止的测试物体 802 个，其中 164 个被撞动）",
+   "arm": "物体互相注意（521 段）",
+   "low": 0.776,
+   "high": 0.776,
+   "note": ""
+  },
+  {
+   "id": "r471",
+   "milestone": "M27",
+   "setting": "谁会被撞（AUC，静止的测试物体 802 个，其中 164 个被撞动）",
+   "arm": "物体互相注意（3,221 段）",
+   "low": 0.827,
+   "high": 0.827,
+   "note": ""
+  },
+  {
+   "id": "r472",
+   "milestone": "M27",
+   "setting": "谁会被撞（AUC，静止的测试物体 802 个，其中 164 个被撞动）",
+   "arm": "8 条里最接近真值的（3,221 段）",
+   "low": 0.953,
+   "high": 0.953,
+   "note": "事后挑的上限"
+  },
+  {
+   "id": "r473",
+   "milestone": "M27",
+   "setting": "同一段换 4 个噪声种子：物体位置的散布（token，四个种子都找到的物体 × 帧）",
+   "arm": "冻结 H3",
+   "low": 1.486,
+   "high": 1.486,
+   "note": "偏差 1.472"
+  },
+  {
+   "id": "r474",
+   "milestone": "M27",
+   "setting": "同一段换 4 个噪声种子：物体位置的散布（token，四个种子都找到的物体 × 帧）",
+   "arm": "给真状态的 LoRA",
+   "low": 1.296,
+   "high": 1.296,
+   "note": "偏差 1.380"
+  },
+  {
+   "id": "r475",
+   "milestone": "M27",
+   "setting": "线性探针读“谁会被撞”（AUC，σ = 1，521 段）",
+   "arm": "输入 latent",
+   "low": 0.657,
+   "high": 0.657,
+   "note": ""
+  },
+  {
+   "id": "r476",
+   "milestone": "M27",
+   "setting": "线性探针读“谁会被撞”（AUC，σ = 1，521 段）",
+   "arm": "上下文 token，第 3 层",
+   "low": 0.81,
+   "high": 0.81,
+   "note": ""
+  },
+  {
+   "id": "r477",
+   "milestone": "M27",
+   "setting": "线性探针读“谁会被撞”（AUC，σ = 1，521 段）",
+   "arm": "上下文 token，第 39 层（最好）",
+   "low": 0.892,
+   "high": 0.892,
+   "note": ""
+  },
+  {
+   "id": "r478",
+   "milestone": "M27",
+   "setting": "线性探针读“谁会被撞”（AUC，σ = 1，521 段）",
+   "arm": "未来 token，第 3 层",
+   "low": 0.52,
+   "high": 0.52,
+   "note": ""
+  },
+  {
+   "id": "r479",
+   "milestone": "M27",
+   "setting": "线性探针读“谁会被撞”（AUC，σ = 1，521 段）",
+   "arm": "未来 token，第 40 层（最好）",
+   "low": 0.875,
+   "high": 0.875,
+   "note": ""
+  },
+  {
+   "id": "r480",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "冻结 H3",
+   "low": 0.2,
+   "high": 0.2,
+   "note": ""
+  },
+  {
+   "id": "r481",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "只训 LoRA",
+   "low": 0.208,
+   "high": 0.208,
+   "note": ""
+  },
+  {
+   "id": "r482",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "轨迹对齐",
+   "low": 0.195,
+   "high": 0.195,
+   "note": ""
+  },
+  {
+   "id": "r483",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "事件对齐",
+   "low": 0.213,
+   "high": 0.213,
+   "note": ""
+  },
+  {
+   "id": "r484",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "写入真状态（载体 LoRA）",
+   "low": 0.331,
+   "high": 0.331,
+   "note": ""
+  },
+  {
+   "id": "r485",
+   "milestone": "M27",
+   "setting": "成片命中率（30 fps，73 段，物体找到且在 1 token 内）",
+   "arm": "I2V 冻结 H3（4 个种子平均）",
+   "low": 0.11,
+   "high": 0.11,
+   "note": ""
+  },
+  {
+   "id": "r486",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "冻结 H3",
+   "low": 0.429,
+   "high": 0.429,
+   "note": ""
+  },
+  {
+   "id": "r487",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "只训 LoRA",
+   "low": 0.638,
+   "high": 0.638,
+   "note": ""
+  },
+  {
+   "id": "r488",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "轨迹对齐",
+   "low": 0.661,
+   "high": 0.661,
+   "note": ""
+  },
+  {
+   "id": "r489",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "事件对齐",
+   "low": 0.45,
+   "high": 0.45,
+   "note": ""
+  },
+  {
+   "id": "r490",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "写入真状态",
+   "low": 0.909,
+   "high": 0.909,
+   "note": ""
+  },
+  {
+   "id": "r491",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "状态改成“不动”",
+   "low": 0.659,
+   "high": 0.659,
+   "note": ""
+  },
+  {
+   "id": "r492",
+   "milestone": "M27",
+   "setting": "成片里被撞物体动起来的比例（真实视频里已离开原地的 1,330 行）",
+   "arm": "状态改成晚 16 帧",
+   "low": 0.774,
+   "high": 0.774,
+   "note": ""
+  },
+  {
+   "id": "r493",
+   "milestone": "M27",
+   "setting": "成片里静止物体被画成动了的比例（6,184 行）",
+   "arm": "冻结 H3",
+   "low": 0.298,
+   "high": 0.298,
+   "note": ""
+  },
+  {
+   "id": "r494",
+   "milestone": "M27",
+   "setting": "成片里静止物体被画成动了的比例（6,184 行）",
+   "arm": "只训 LoRA",
+   "low": 0.094,
+   "high": 0.094,
+   "note": ""
+  },
+  {
+   "id": "r495",
+   "milestone": "M27",
+   "setting": "成片里静止物体被画成动了的比例（6,184 行）",
+   "arm": "事件对齐",
+   "low": 0.055,
+   "high": 0.055,
+   "note": ""
+  },
+  {
+   "id": "r496",
+   "milestone": "M27",
+   "setting": "成片里静止物体被画成动了的比例（6,184 行）",
+   "arm": "写入真状态",
+   "low": 0.074,
+   "high": 0.074,
+   "note": ""
+  },
+  {
+   "id": "r497",
+   "milestone": "M27",
+   "setting": "成片里静止物体被画成动了的比例（6,184 行）",
+   "arm": "I2V 冻结 H3（4 个种子的范围中点）",
+   "low": 0.46,
+   "high": 0.46,
+   "note": "0.41–0.51"
+  },
+  {
+   "id": "r498",
+   "milestone": "M27",
+   "setting": "CoTracker 事件检测，对着仿真真值（802 个静止物体，137 个被撞动）",
+   "arm": "精确率",
+   "low": 0.792,
+   "high": 0.792,
+   "note": ""
+  },
+  {
+   "id": "r499",
+   "milestone": "M27",
+   "setting": "CoTracker 事件检测，对着仿真真值（802 个静止物体，137 个被撞动）",
+   "arm": "召回率",
+   "low": 0.416,
+   "high": 0.416,
+   "note": ""
+  },
+  {
+   "id": "r500",
+   "milestone": "M27",
+   "setting": "CoTracker 事件检测，对着仿真真值（802 个静止物体，137 个被撞动）",
+   "arm": "召回率（取得到跟踪点的物体）",
+   "low": 0.6,
+   "high": 0.6,
+   "note": ""
   }
  ]
 }

@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=OUT); ap.add_argument('--model', default=DW + '/models/MiniMaxAI__MiniMax-H3')
     ap.add_argument('--layers', default='19,29,39'); ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--no-lat', action='store_true', help='skip cache_lat.py (lat_full.npy, the whole-clip latents: a Render target, not an input of the state model; ~3.7 s per clip)')
     a = ap.parse_args(); out = os.path.abspath(a.out)
     assert os.environ.get('SLURM_JOB_ID'), 'GPU job only: submit srcfield/slurm/lpd_wisa_cache.sbatch'
     assert (CF.H, CF.W, CF.NF, CF.NC, CF.P, CF.NCTX_F) == (384, 672, 107, 5, 252, 17) and (CL.H, CL.W, CL.NF, CL.NC, CL.P, CL.NL) == (384, 672, 107, 5, 252, 32)
@@ -64,12 +65,14 @@ def main():
         sys.argv = ['cache_feats.py', '--out', out, '--model', a.model, '--layers', a.layers, '--layers-fut1', '', '--ctx-t', '0.999', '--tag', '', '--vjepa', '']
         log('running cache_feats.main()', ' '.join(sys.argv[1:])); CF.main(); assert len(hits) == 1, hits
         sys.argv = ['cache_lat.py', '--out', out, '--model', a.model]
-        log('running cache_lat.main()', ' '.join(sys.argv[1:])); CL.main(); assert len(hits) == 2 or os.path.exists(out + '/lat_full.npy'), hits
+        if a.no_lat: log('--no-lat: lat_full.npy is NOT written')
+        else: log('running cache_lat.main()', ' '.join(sys.argv[1:])); CL.main(); assert len(hits) == 2 or os.path.exists(out + '/lat_full.npy'), hits
     finally:
         np.load = orig; sys.argv = argv0
 
     want = {'feat_h3ctx_l%02d' % int(l): ((n, 5, 252, 5376), np.float32) for l in a.layers.split(',')}
-    want.update({'feat_vae': ((n, 5, 252, 96), np.float16), 'feat_rgb': ((n, 17, 192, 336, 3), np.uint8), 'lat_full': ((n, 32, 252, 96), np.float32)})
+    want.update({'feat_vae': ((n, 5, 252, 96), np.float16), 'feat_rgb': ((n, 17, 192, 336, 3), np.uint8)})
+    if not a.no_lat: want['lat_full'] = ((n, 32, 252, 96), np.float32)
     for name, (shape, dt) in want.items():
         fn = '%s/%s.npy' % (out, name); assert os.path.exists(fn), 'not written: ' + fn; assert not os.path.exists(fn + '.tmp'), 'left-over ' + fn + '.tmp'
         m = np.load(fn, mmap_mode='r'); assert m.shape == shape and m.dtype == dt, (name, m.shape, m.dtype, 'expected', shape, dt)

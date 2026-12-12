@@ -64,7 +64,11 @@ def one(rec):
 def main():
     C = [json.loads(l) for l in open(D + '/candidates.jsonl')]
     if os.path.abspath(D) != os.path.abspath(D0):   # a second set: no video and no stem of the first set
-        old = [json.loads(l) for l in open(D0 + '/candidates.jsonl')]; ov = {r['video_name'] for r in old}; os_ = {'wisa_' + r['video_name'][:16] for r in old}
+        old = [json.loads(l) for l in open(D0 + '/candidates.jsonl')]
+        for d_ in ('x2', 'x3'):                                               # every other selection made so far
+            f_ = '%s/%s/candidates.jsonl' % (D0, d_)
+            if os.path.exists(f_) and os.path.abspath(D0 + '/' + d_) != os.path.abspath(D): old += [json.loads(l) for l in open(f_)]
+        ov = {r['video_name'] for r in old}; os_ = {'wisa_' + r['video_name'][:16] for r in old}
         assert not ov & {c['video_name'] for c in C} and not os_ & {'wisa_' + c['video_name'][:16] for c in C}, 'the second set repeats candidates / stems of the first'
         assert len({c['video_name'][:16] for c in C}) == len(C), 'stems (first 16 hex) are not unique'
     assert os.environ.get('SLURM_JOB_ID'), 'run inside a Slurm job (srcfield/slurm/corr_wisa_clips.sbatch), never on the login node'

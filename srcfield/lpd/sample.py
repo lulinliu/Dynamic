@@ -51,7 +51,7 @@ import cv2
 cv2.setNumThreads(1)                                                                  # as when labels_dis were made
 
 DW = H3.DW; SUB = H3.SUB; NC, NL, P, NF, NFU, TRO = H3.NC, H3.NL, H3.P, H3.NF, H3.NFU, H3.TRO; GH, GW = 12, 21; R = NL - 1; K0 = CE.K0
-SEED0 = 424243; TAU = LB.TAU; NAMES = ['raw', 'cv_ctx', 'zero']
+SEED0 = 424243 + 100000 * int(os.environ.get('LPD_SEEDK', '0')); TAU = LB.TAU; NAMES = ['raw', 'cv_ctx', 'zero']
 assert all(CE.tf(k) == H3.tf(k) == LB.tf(k) for k in range(NL)) and K0 == 4 == NC - 1 and CE.GRID['nv'] == (GH, GW) and LB.nrows('nv') == R
 assert LB.GEOM['nv'] == dict(H=H3.H, W=H3.W, GH=GH, GW=GW, NF=NF) and LB.TOK == 32 and CE.tf(K0) == 16 and CE.tf(R) == NF - 1
 TFS = [CE.tf(k) for k in range(NL)]
@@ -197,23 +197,31 @@ def main():
     ap.add_argument('--r1', default=DW + '/runs/lpd-r1', help='for the base arm: where render.py wrote base/result.json (parity check)')
     ap.add_argument('--limit', type=int, default=0); ap.add_argument('--steps', type=int, default=30); ap.add_argument('--nsamp', type=int, default=1)
     ap.add_argument('--state-from', default=os.environ.get('LPD_STATE_FROM', ''), help='an E0 checkpoint (train_dyn.py, source h3ctx, split id): ITS predicted displacement field is injected into the arm of --ckpt instead of the arm\'s own (e.g. a Render trained on the true state, driven by a predicted state)')
+    ap.add_argument('--state-file', default=os.environ.get('LPD_STATE_FILE', ''), help='a pred_test.npz of dit_state.py --export: the state read INSIDE H3 (per-body displacements at a few frames), injected like an object state of --state-from (--state-thr applies)')
+    ap.add_argument('--state-gate', default=os.environ.get('LPD_STATE_GATE', ''), choices=['', 'move'], help="with --state-file: 'move' = a body moves only where the file's move / stay output (dit_state.py --move-head) says so (> 0.5); the other bodies get field 0")
     ap.add_argument('--state-mix', type=float, default=float(os.environ.get('LPD_STATE_MIX', '1')), help='with --state-from, for an arm whose own state is the true field: inject true + mix * (predicted - true) (1 = the predicted state): how accurate must the state be?')
     ap.add_argument('--state-part', default=os.environ.get('LPD_STATE_PART', ''), choices=['', 'mov', 'bg'], help='with --state-from, for an arm whose own state is the true field: the predicted state only on the tokens that truly move (mov; the true field elsewhere) or only on the truly static ones (bg): which part of the state error costs the video?')
     ap.add_argument('--state-thr', type=float, default=float(os.environ.get('LPD_STATE_THR', '0')), help='with --state-from: the predicted field is set to zero on every token whose largest predicted displacement over the 90 frames is below this (token units); 0 = off. A training-free test of the background leak')
     ap.add_argument('--transport', default=os.environ.get('LPD_TRANSPORT', ''), choices=['', 'dense', 'com'], help='Render by transport (transport.py), no checkpoint: the field carries frame 16, H3 completes. dense = the simulator token field, com = the COM field R1 / M6 called the true state')
     ap.add_argument('--tr-slo', type=float, default=float(os.environ.get('LPD_TR_SLO', '0.7')), help='transport: carried content is held on the preview while sigma > this')
     ap.add_argument('--tr-preview', action='store_true', default=os.environ.get('LPD_TR_PREVIEW', '') == '1', help='transport: no sampling, the preview itself is scored (the ceiling of the field)')
-    ap.add_argument('--tr-warp', default=os.environ.get('LPD_TR_WARP', 'block'), choices=['block', 'pix', 'pixs'], help='transport: block = 32 px blocks of the token field; pix = per pixel along the body contours (mask16.npz), per-body displacements; pixs = pix + scaling by the true depth (true state only)')
+    ap.add_argument('--lora', default=os.environ.get('LPD_LORA', ''), help='a lora_render.py checkpoint: its LoRA is injected into H3 after the parity check of the base model (bridge arm: use with --transport com --tr-warp pix and the same --tr-slo / --steps it was trained for)')
+    ap.add_argument('--event-edit', default=os.environ.get('LPD_EVENT_EDIT', ''), choices=['', 'freeze', 'delay'], help='for an arm that injects the TRUE field: edit the EVENT of the bodies that are still in the context and get struck later (cls 2): freeze = they never move (the collision does not happen for them), delay = they start 16 frames later; every other token keeps its true state. Does the video follow the edited event?')
+    ap.add_argument('--carry', default=os.environ.get('LPD_CARRY', ''), help='a dit_carry.py checkpoint: carrier tokens at the positions the state gives (the true field, or --state-from); LoRA injected after the parity check of the base model')
+    ap.add_argument('--tr-warp', default=os.environ.get('LPD_TR_WARP', 'block'), choices=['block', 'pix', 'pixs', 'mix'], help='transport: block = 32 px blocks of the token field; mix = pix for the bodies with a contour + blocks for the moving bodies without one; pix = per pixel along the body contours (mask16.npz), per-body displacements; pixs = pix + scaling by the true depth (true state only)')
     ap.add_argument('--tr-holes', default=os.environ.get('LPD_TR_HOLES', 'free'), choices=['free', 'bg'], help='transport: the vacated places are free from the start, or held on the background fill while sigma > --tr-slo')
     ap.add_argument('--tr-shole', type=float, default=float(os.environ.get('LPD_TR_SHOLE', '-1')), help='transport with --tr-holes bg: the holes are held while sigma > this (default: --tr-slo)')
     ap.add_argument('--ncf', type=int, default=24, help='clips of the counterfactual test (state arms)'); ap.add_argument('--parity-only', action='store_true')
     a = ap.parse_args(); dev = torch.device('cuda'); t0 = time.time(); torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
-    assert (a.arm == 'base') == (not a.ckpt and not a.transport), 'the base arm takes no --ckpt; every other arm needs one (or --transport)'
+    assert (a.arm == 'base') == (not a.ckpt and not a.transport and not a.lora and not a.carry), 'the base arm takes no --ckpt; every other arm needs one (or --transport, or --lora, or --carry)'
+    assert not a.carry or not (a.ckpt or a.transport or a.lora), '--carry is used alone (with or without --state-from)'
     assert (a.transport or not a.tr_preview) and not (a.ckpt and a.tr_preview), '--tr-preview needs --transport and takes no --ckpt (--ckpt + --transport = transport with the trained adapters)'
     out = '%s/%s' % (a.out, a.arm); os.makedirs(out, exist_ok=True)
     if os.path.exists(out + '/result.json') and not a.parity_only: log('done already:', out); return
     g, stems, scene, held = TD.load_gt(a.cache, dev); n = len(stems); sp = TD.splits('id', stems, scene, held, g)
-    idx = [int(i) for i in (sp['test_id'][:a.limit] if a.limit else sp['test_id'])]; assert len(idx) > 0
+    _cs = os.environ.get('LPD_CLIP_STRIDE', ''); tid = [int(i) for i in sp['test_id']]      # 'S' or 'S:O': every S-th test clip from offset O, BEFORE --limit (seed-variance runs: LPD_SEEDK = k gives the noise of sample k of the seed rule)
+    if _cs: tid = tid[(int(_cs.split(':')[1]) if ':' in _cs else 0)::int(_cs.split(':')[0])]
+    idx = tid[:a.limit] if a.limit else tid; assert len(idx) > 0
     z = np.load(a.cache + '/gt.npz'); Pall, okall, off = z['P'], z['ok'], z['off']; assert [str(s) for s in z['stems']] == stems
     rig = H3.Rig(a.model, dev, act_ckpt=False); lat = H3.lat_loader(a.cache, n, dev); mov = H3.MovLabels(stems, dev)
     st = None
@@ -233,6 +241,9 @@ def main():
         hl = ('' if a.tr_holes == 'free' else (' holes=bg' if a.tr_shole < 0 else ' holes>%.2f' % a.tr_shole)) + ('' if a.tr_warp == 'block' else ' warp=' + a.tr_warp)
         kind = ('preview/%s' % a.transport) if a.tr_preview else 'transport/%s s_lo=%.2f%s%s' % (a.transport, a.tr_slo, hl, (' + ' + kind) if st is not None else '')
         st = TR.WithAdapter(tr, st) if st is not None else tr
+    if a.carry:                                                                                # carrier tokens (dit_carry.py): the checkpoint is loaded after the parity check
+        import dit_carry as DC
+        st = DC.CarryArm(rig, a.cache, g, stems, sp['train']); kind = 'carry'
     def draw(x0, gen): return torch.cat([x0[:NC * P], st.xa], 0) if a.tr_preview else rig.sample(x0[:NC * P], gen, a.steps)      # armed state -> rows (NL P, 96)
     def own_D(ci):                                                                             # the field the arm injects by itself (90, 252, 2)
         if hasattr(st, 'memory'): return st.memory(ci)[1]
@@ -250,10 +261,11 @@ def main():
         obj = ca['variant'] == 'obj'                                         # train_obj.py: one node per body; its token field = the body displacements on the tokens gt_field gives to that body
         if obj:
             import model_obj as MO, gen_dyn as GD
-            netp = MO.ObjLPD(ck['dims'], ck['tc'], ca['dim'], 8, True, False, ca['step'], ca['k'], ca['hist'], 2, ca['dyn_layers'], mix=ca.get('mix', 'global'), geom=ca.get('geom', '2d'), grav=not ca.get('no_grav', False)).to(dev); fro = netp.dyn.frames(H3.TRO)
+            netp = MO.ObjLPD(ck['dims'], ck['tc'], ca['dim'], 8, True, False, ca['step'], ca['k'], ca['hist'], 2, ca['dyn_layers'], mix=ca.get('mix', 'global'), geom=ca.get('geom', '2d'), grav=not ca.get('no_grav', False), inert=ca.get('inert', False), rad=ca.get('rad', False), geo_in=ca.get('geo_in', False), geo_aux=ca.get('geo_aux', False), modes=ca.get('modes', 1)).to(dev); fro = netp.dyn.frames(H3.TRO); assert not ca.get('geo_in', False), 'a --geo-in control cannot drive the Render (it reads simulator geometry)'
             assert H3.TRO % ca['step'] == 0, (H3.TRO, ca['step']); fa = torch.arange(1, H3.TRO + 1, device=dev); lo = fa // ca['step'] * ca['step']; wt = ((fa - lo).float() / ca['step'])[:, None, None]
             def obj_field(ci):
                 it = torch.tensor([int(ci)], device=dev); Db = netp(sfeat(it), g['q'][it], g['qm'][it], g['tok'][it], H3.TRO, g['hist'][it] if ca['hist'] else None)[0][0]
+                if Db.dim() == 4: Db = Db[int(netp.dyn.aux['logits'][0].argmax())]                                              # --modes: the hypothesis the scorer picks
                 assert Db.shape == (len(fro), g['q'].shape[1], 2) and bool(torch.isfinite(Db).all()), Db.shape
                 full = torch.cat([torch.zeros_like(Db[:1]), Db], 0); k0 = lo // ca['step']; Df = full[k0] + wt * (full[(k0 + 1).clamp(max=len(fro))] - full[k0])      # frames 1..90, linear between the predicted frames
                 GD.gt_field(g, ci); own = GD._OWN[id(g)][0][int(ci)]; keep = (own >= 0) & g['qm'][int(ci)][own.clamp(min=0)]
@@ -265,7 +277,7 @@ def main():
                 if int(ci) not in BODY: obj_field(ci)
                 Db = BODY[int(ci)]; return Db * (Db.norm(dim=-1).amax(0) > a.state_thr)[None, :, None].to(Db.dtype) if a.state_thr > 0 else Db
             if a.transport and a.tr_warp != 'block':
-                assert a.tr_warp == 'pix' and a.state_mix == 1.0 and not a.state_part, 'the per-pixel warp takes a predicted object state as it is (no --state-mix / --state-part), without depth scaling'
+                assert a.tr_warp in ('pix', 'mix') and a.state_mix == 1.0 and not a.state_part, 'the per-pixel warp takes a predicted object state as it is (no --state-mix / --state-part), without depth scaling'
                 tr.body_src = body_src
         else:
             assert not (a.transport and a.tr_warp != 'block'), 'the per-pixel warp needs an object state (per-body displacements); a token state has none'
@@ -284,6 +296,34 @@ def main():
                 D = torch.where(mov, D, Dt) if a.state_part == 'mov' else torch.where(mov, Dt, D)
             return D
         log('state from', a.state_from, '(%s) injected into the Render of %s' % (ca['name'], a.ckpt))
+    if a.state_file:                                                       # the state was read inside H3 (dit_state.py --export): per-body displacements at a few frames, linear in between
+        import gen_dyn as GD
+        assert not a.state_from and st is not None and a.state_mix == 1.0 and not a.state_part and a.state_thr >= 0, '--state-file is used with a Render arm, without --state-from / --state-mix / --state-part'
+        zf = np.load(a.state_file); fcl = [int(c) for c in zf['clips']]; ffr = [int(f) for f in zf['frames']]; FD = zf['D']; FM = None
+        if a.state_gate == 'move': assert 'move' in zf.files, 'the state file has no move / stay output (train with dit_state.py --move-head)'; FM = zf['move']; assert FM.shape == FD.shape[:2] and bool(np.isfinite(FM).all()), FM.shape
+        assert [str(s_) for s_ in zf['stems']] == [stems[c] for c in fcl] and set(idx) <= set(fcl), 'the state file is for other clips'
+        assert ffr == sorted(set(ffr)) and ffr[0] >= 1 and H3.TRO - 4 <= ffr[-1] <= H3.TRO and FD.shape == (len(fcl), g['q'].shape[1], len(ffr), 2) and bool(np.isfinite(FD).all()), (ffr, FD.shape)
+        kf = torch.tensor([0] + ffr, device=dev).float(); fa = torch.arange(1, H3.TRO + 1, device=dev).float(); j1 = torch.searchsorted(kf, fa).clamp(max=len(ffr)); j0 = j1 - 1; wt = ((fa - kf[j0]) / (kf[j1] - kf[j0]))[:, None, None]
+        assert int(j0.min()) == 0 and float(wt.min()) > 0 and float(wt.max()) <= 1.0 + (H3.TRO - ffr[-1]) / (ffr[-1] - ffr[-2]), (float(wt.min()), float(wt.max()))     # past the last predicted frame: the last segment continued
+        BODY = {}
+        def obj_field(ci):
+            Db = torch.from_numpy(FD[fcl.index(int(ci))]).to(dev).float().transpose(0, 1); full = torch.cat([torch.zeros_like(Db[:1]), Db], 0); Df = full[j0] + wt * (full[j1] - full[j0])      # (90, Q, 2), tokens
+            if FM is not None: Df = Df * (torch.from_numpy(FM[fcl.index(int(ci))]).to(dev) > 0.5)[None, :, None].to(Df.dtype)                      # the state's own move / stay decision
+            GD.gt_field(g, ci); own = GD._OWN[id(g)][0][int(ci)]; keep = (own >= 0) & g['qm'][int(ci)][own.clamp(min=0)]
+            BODY.clear(); BODY[int(ci)] = Df * g['qm'][int(ci)][None, :, None].to(Df.dtype)
+            return Df[:, own.clamp(min=0)] * keep[None, :, None].to(Df.dtype)
+        @torch.no_grad()
+        def body_src(ci):
+            if int(ci) not in BODY: obj_field(ci)
+            Db = BODY[int(ci)]; return Db * (Db.norm(dim=-1).amax(0) > a.state_thr)[None, :, None].to(Db.dtype) if a.state_thr > 0 else Db
+        if a.transport and a.tr_warp != 'block':
+            assert a.tr_warp in ('pix', 'mix'), a.tr_warp; tr.body_src = body_src
+        @torch.no_grad()
+        def dsrc(ci):
+            D = obj_field(ci); assert D.shape == (H3.TRO, P, 2), D.shape
+            return D * (D.norm(dim=-1).amax(0) > a.state_thr)[None, :, None].to(D.dtype) if a.state_thr > 0 else D
+        kind = kind + '<-file:' + os.path.basename(os.path.dirname(os.path.abspath(a.state_file))) + ((' thr=%.2f' % a.state_thr) if a.state_thr > 0 else '') + (' gate=move' if FM is not None else '')
+        log('state from the file', a.state_file, '(step %s, ade68_c %s on its %d clips)' % (zf['step'], zf['ade68_c'], len(fcl)))
 
     # ---------------- parity with render.py
     rj = (os.path.dirname(os.path.abspath(a.ckpt)) if a.ckpt else a.r1 + '/base') + '/result.json'; par = None
@@ -296,6 +336,33 @@ def main():
             r = json.load(open(f)); r.setdefault('checks', {})['parity'] = par; json.dump(r, open(f + '.tmp', 'w'), indent=1); os.replace(f + '.tmp', f); log('parity added to', f)
         else: json.dump(par, open(out + '/parity.json', 'w'), indent=1); log('wrote', out + '/parity.json')
         log('RUN_DONE parity', a.arm); return
+
+    if a.event_edit:
+        import gen_dyn as GD
+        assert dsrc is None and st is not None, '--event-edit edits the TRUE field of a state arm (no --state-from / --state-file)'
+        @torch.no_grad()
+        def dsrc(ci):
+            D = own_D(ci).clone(); assert D.shape == (H3.TRO, P, 2), D.shape; GD.gt_field(g, ci); own = GD._OWN[id(g)][0][int(ci)]; trg = (own >= 0) & (g['cls'][int(ci)][own.clamp(min=0)] == 2)
+            if a.event_edit == 'freeze': D[:, trg] = 0
+            else: sh = 16; D[sh:, trg] = D[:H3.TRO - sh, trg].clone(); D[:sh, trg] = 0
+            return D
+        kind = kind + ' edit=' + a.event_edit; log('EVENT EDIT %s: the struck bodies (cls 2) of every clip, the rest of the true field unchanged' % a.event_edit)
+    if a.carry:
+        cck = st.load(a.carry); st.pred = dsrc is not None; kind = kind + ':%s(%s)' % (cck['args']['name'], cck['args']['arm'])
+    if a.lora:                                                             # LoRA on H3 (lora_render.py), injected only now: the parity above is the base model's
+        import lora_render as LR
+        lck = LR.load(rig.T, a.lora); la = lck['args']; kind = kind + ' +lora:%s(%s)' % (la['name'], la['arm'])
+        if la['arm'] == 'bridge':
+            assert a.transport == 'com' and (a.tr_warp == la['warp'] or la['warp'] == 'xg' or (la['warp'] == 'pix' and a.tr_warp == 'mix')) and not a.ckpt and not a.tr_preview, 'a bridge LoRA is for --transport com with the warp it was trained with (xg: any; a pix LoRA may be tried on mix), without other adapters'
+            if a.steps == la['sample_steps']: assert abs(LR.sigma_star(a.tr_slo, a.steps) - lck['sigma_star']) < 1e-6, ('the LoRA was trained for another anchor threshold', a.tr_slo, lck['sigma_star'])
+            else: log('NOTE: %d sampling steps, the LoRA was trained for %d (sigma* differs): smoke only' % (a.steps, la['sample_steps']))
+        elif la['arm'] == 'read':                                          # adaptive transport: the preview is read by the trained input layer, nothing is anchored
+            assert a.transport == 'com' and a.tr_warp == la['warp'] and not a.ckpt and not a.tr_preview and st is tr, 'a read LoRA is for --transport com with the warp it was trained with, without other adapters'
+            rd_ = lck['reader']; arm0 = tr.arm
+            def arm_read(ci, D=None): Dr = arm0(ci, D); rd_.set(tr.xa.float(), tr.m); rig.anchor = None; return Dr
+            def disarm_read(): rd_.clear(); rig.anchor = None
+            tr.arm, tr.disarm = arm_read, disarm_read
+        else: assert not a.transport and not a.ckpt, 'a ctrl LoRA is sampled without transport / adapters'
 
     # ---------------- samples file (resumable: a clip whose rows are already there is not sampled again)
     shp = (len(idx), NL, P, 96) if a.nsamp == 1 else (len(idx), a.nsamp, NL, P, 96); fs = out + '/samples.npy'; ft = '%s/samples.s%d.n%d.k%d.tmp' % (out, a.steps, len(idx), a.nsamp)
@@ -380,6 +447,7 @@ def main():
     # the decoded-real field against the existing labels_dis (made from the clip file): how much the VAE round trip changes the measurement
     checks['real_field_vs_labels_dis'] = real['tok_dis'].get('all'); checks['parity'] = par
     if a.transport: checks['transport'] = st.stats()
+    if a.carry: checks['carry'] = st.stats(); assert checks['carry']['forwards_with_carriers'] > 0, 'no forward ran with carrier rows'
     per_scene = {s_: dict(n=len([1 for i in idx if scene[i] == s_]), gen=motion_summary(recs, [stems[i] for i in idx if scene[i] == s_]), real=motion_summary(recs_real, [stems[i] for i in idx if scene[i] == s_]))
                  for s_ in sorted(set(scene[i] for i in idx))}
     cfs = None

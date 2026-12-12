@@ -13,7 +13,8 @@
      self-consistency row 3 -> row 4 (mean cos on tokens moving in both, share of row-3 movers still moving: the probe's cv_fut baseline)."""
 import os, sys, json, hashlib, collections
 import numpy as np
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = DW + '/data/nvsynth/mt3sub'
+DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub')   # another set of the same form: LPD_SUB
+REFSET = os.environ.get('NV_REF_SET', '')   # when set: the lists written here must be identical to that set's lists (same clips, same held-out clips), else fail
 
 
 def main():
@@ -29,10 +30,10 @@ def main():
         if not os.path.exists(fg): miss['simgt'] += 1; continue
         g = np.load(fg)
         if cam + '|v' not in g.files: miss['simgt_cam'] += 1; continue
-        v, m, nv, ob, cal, unk, src = (g[cam + '|' + k] for k in ('v', 'm', 'nvalid', 'obj', 'calib', 'unk', 'src'))
+        v, m, nv, ob, cal, unk, src = (g[cam + '|' + k] for k in ('v', 'm', 'nvalid', 'obj', 'calib', 'unk', 'src')); ex = dict(cf=g[cam + '|cf']) if cam + '|cf' in g.files else {}   # cf: the mapping the labels were made with
         c1 = (((~m) | (nv > 0)) & ~unk).astype(np.float16)   # unknown tokens (moving masks with no usable motion) -> c1 = 0: the probe's fut task skips them
         np.savez_compressed('%s/labels_simgt/nvpool/labels/%s.npz' % (SUB, stem), v=v, v_DIS=v, m=m, m_M1=m, nvalid=nv, c_tok=np.zeros_like(m), c1=c1, obj=ob,
-                            unk=unk, src=src, calib=cal)
+                            unk=unk, src=src, calib=cal, **ex)
         for x in (acc[r['scene']]['srcs'], acc['ALL']['srcs']):
             x['m'].append(int(m.sum())); x['src2'].append(int((src == 2).sum())); x['unk'].append(int(unk.sum()))
             x['m4'].append(int(m[4].sum())); x['unk4'].append(int(unk[4].sum()))
@@ -53,6 +54,8 @@ def main():
                     x['ratio'].extend((na / np.maximum(nb, 1e-6)).tolist()); x['cos'].extend(((vd[both] * vg[both]).sum(-1) / np.maximum(na * nb, 1e-6)).tolist())
     ho = [s for s in ok if int(hashlib.md5(s.encode()).hexdigest()[:8], 16) % 10 == 0]
     open(SUB + '/lists/train_sub_nv.txt', 'w').write(''.join(s + '\n' for s in ok)); open(SUB + '/lists/heldout_sub_nv.txt', 'w').write(''.join(s + '\n' for s in ho))
+    if REFSET:
+        for f in ('train_sub_nv.txt', 'heldout_sub_nv.txt'): assert open('%s/lists/%s' % (SUB, f)).read() == open('%s/lists/%s' % (REFSET, f)).read(), 'lists/%s differs from %s: not the same clips (missing %s)' % (f, REFSET, dict(miss))
     rep = {}
     for sc, D in acc.items():
         rep[sc] = {}

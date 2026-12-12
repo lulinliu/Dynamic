@@ -25,7 +25,9 @@ import os, sys, json, glob, tarfile, collections
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', '..', 'probe_prep', 'scripts'))
 import gt_tracks as GT
+os.environ['NV_SET'] = GT.SUB                 # simgt_labels takes its clip frames (CF) from the set's declared mapping (nvtime.py)
 import simgt_labels as SL
+assert SL.SRC == GT.src_index(), 'simgt_labels and gt_tracks disagree on the time mapping'
 assert (SL.NW, SL.NH, SL.X0, SL.Y0, SL.H, SL.W) == (GT.NW, GT.NH, GT.X0, GT.Y0, GT.H, GT.W)
 REF = GT.REF; H, W = GT.H, GT.W; MINB = 16
 
@@ -64,7 +66,7 @@ def body_map(png, colors, com, owner, J, f16):
 
 def main():
     roots = [r for r in os.environ.get('SEG_LOCAL', '').split(':') if r]; assert roots, 'set SEG_LOCAL to the directory that holds segmentation/<scene>/*.tar'
-    z = np.load(GT.OUT + '/gt.npz'); stems = [str(s) for s in z['stems']]; P, ok, off = z['P'], z['ok'], z['off']; held = z['heldout']
+    z = np.load(GT.OUT + '/gt.npz'); GT.NT.check(GT.SUB, z, 'gt.npz'); stems = [str(s) for s in z['stems']]; P, ok, off = z['P'], z['ok'], z['off']; held = z['heldout']
     only = set(l.strip() for l in open(os.environ['MASK_LIST'])) if os.environ.get('MASK_LIST') else None
     man = {}
     for l in open(GT.SUB + '/manifest.jsonl'):
@@ -87,7 +89,7 @@ def main():
                     cam, fnum = fn[:-4].rsplit('_', 1); i, mycam = need[run]
                     if cam != mycam or int(fnum) != f16: continue
                     png = tf.extractfile(m).read(); stem = stems[i]; key = '%s|%s|' % (run, cam)
-                    com = ph[key + 'com'].astype(np.float64); za = np.load('%s/simgt_allcam/%s.npz' % (GT.SUB, stem))
+                    com = ph[key + 'com'].astype(np.float64); za = np.load('%s/simgt_allcam/%s.npz' % (GT.SUB, stem)); GT.chk_cf(za, cam + '|cf', 'simgt_allcam/' + stem)
                     bm, nb, info = body_map(png, ph[key + 'colors'], com, za[cam + '|owner'].astype(np.int64), za[cam + '|calib'], f16)
                     assert nb == int(off[i + 1] - off[i]), (stem, nb, int(off[i + 1] - off[i])); assert bm.max() < nb
                     mask[i] = (bm + 1).astype(np.uint16); have[i] = True; del need[run]
@@ -113,7 +115,7 @@ def main():
     for q in Q.values(): tot.update(q)
     tot['pos_to_moving_max_share_x1000'] = max([q['pos_to_moving_max_share_x1000'] for q in Q.values()], default=0)
     print('ALL', q_line(tot), flush=True); qa = dict(per_scene={k: dict(v) for k, v in Q.items()}, all=dict(tot), frame=int(f16), clips=int(have.sum()), heldout=int((have & held).sum()))
-    out = GT.OUT + '/mask16'; np.savez_compressed(out + '.tmp.npz', stems=np.array(stems), mask=mask, have=have, qa=json.dumps(qa)); os.replace(out + '.tmp.npz', out + '.npz')
+    out = GT.OUT + '/mask16'; np.savez_compressed(out + '.tmp.npz', stems=np.array(stems), mask=mask, have=have, qa=json.dumps(qa), **GT.NT.stamp(GT.SUB)); os.replace(out + '.tmp.npz', out + '.npz')
     print('MASK16_DONE', out + '.npz', 'clips', int(have.sum()), 'of', len(stems), 'held-out', int((have & held).sum()), flush=True)
 
 

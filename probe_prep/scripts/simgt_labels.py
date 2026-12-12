@@ -20,7 +20,8 @@ Projection: u = ax * x / -z + bx, v = ay * y / -z + by (USD camera, y up). Start
 least-squares refit (f, bx, by) on colours that sit on their body's COM (offset <= 15 px), kept if plausible (f within 0.7-1.4 x JSON, principal
 point within 15 % of the frame); the final match uses the refitted camera.
 
-Geometry and timing = prep_nv_clips.py: content frame of latent k = clip frame tf(k) = source frame src[tf(k)] (30 fps, window centred), the clip
+Geometry and timing = prep_nv_clips.py: content frame of latent k = clip frame tf(k) = source frame src[tf(k)], src = the mapping the set declares
+(nvtime.py: legacy near24 = 24 fps timeline, nearest source frame, window centred; seq30 = consecutive source frames; set = $NV_SET or the parent of the output dir), the clip
 = cover-resize to 683 x 384 + crop x 5..677. Row k (transition latent k -> k + 1, k = 0..30), per token p:
   object o moves on row k if |d_o| per 4 clip frames > 0.06 token, d_o = (proj(COM_o, src[tf(k+1)]) - proj(COM_o, src[tf(k)])) in clip px / 32
   cnt[o, p] = pixels of o's mask at frame src[tf(k)] in token p (mask mapped to the clip with INTER_NEAREST)
@@ -34,7 +35,7 @@ for k_ in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.env
 import sys, json, time, math
 import numpy as np, cv2
 cv2.setNumThreads(1)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hfnv
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hfnv, nvtime as NT
 DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; META = os.environ.get('NV_META', DW + '/data/nvsynth/meta'); OUT = os.environ.get('NV_SIMGT_OUT', DW + '/data/nvsynth/mt3sub/simgt_allcam')
 RUNS = os.environ.get('NV_RUNS', DW + '/data/nvsynth/mt3sub/runs.txt'); LOGD = os.environ.get('NV_SIMGT_LOG', '_log')   # env overrides: another set (data/nvsynth/nvx)
 WR, HR, NF, FPS, SFPS, H, W, TOK, GH, GW = 1920, 1080, 107, 24.0, 30.0, 384, 672, 32, 12, 21; P = GH * GW; NR = 31; TAU = 0.06; NMIN = 16
@@ -43,9 +44,8 @@ OFF = [0, 4, 8, 12, 16]; tf = lambda k: 17 * (k // 5) + OFF[k % 5]
 S_ = max(W / WR, H / HR); NW, NH = int(round(WR * S_)), int(round(HR * S_)); X0, Y0 = (NW - W) // 2, (NH - H) // 2; SX, SY = NW / WR, NH / HR
 
 
-def src_index(n_src=150):
-    dur = n_src / SFPS; t0 = max(0.0, (dur - (NF - 1) / FPS - 1e-3) / 2); ts = np.arange(n_src) / SFPS
-    return [int(np.argmin(np.abs(ts - (t0 + k / FPS)))) for k in range(NF)]
+SET = os.environ.get('NV_SET', os.path.dirname(os.path.abspath(OUT)))   # the set the labels belong to: its time.json decides the clip frames (nvtime.py)
+def src_index(n_src=150): return NT.src_index(SET, n_src)
 SRC = src_index(); CF = [SRC[tf(k)] for k in range(NR + 1)]; NEED = set(CF)
 YI, XI = np.mgrid[0:NH, 0:NW]; YS, XS = YI.astype(np.float64), XI.astype(np.float64); TI = (np.arange(H)[:, None] // TOK) * GW + np.arange(W)[None, :] // TOK
 QPX = 1.0 / SX   # one pixel of the 683 x 384 mask in 1080p px (2.8)
@@ -211,7 +211,7 @@ def label_camera(com, colors, frames, cam_json):
     st = [frame_stats(frames[f], colors) for f in CF]; J, owner, off, res, qa = solve(com, st, cam_json)
     v, m, nv, ob, unk, src = labels(com, st, J, owner, mask_moves(st))
     qa.update(mov=int(m.sum()), mov_src1=int((src == 1).sum()), mov_src2=int((src == 2).sum()), unk=int(unk.sum()))
-    return dict(v=v, m=m, nvalid=nv, obj=ob, unk=unk, src=src, owner=owner, offset=off, resid=res, calib=J), qa
+    return dict(v=v, m=m, nvalid=nv, obj=ob, unk=unk, src=src, owner=owner, offset=off, resid=res, calib=J, cf=np.array(CF, np.int16)), qa   # cf: the source frames of the 32 content frames (the mapping the labels were made with)
 
 
 def finish_run(run, sc, frames, phys, cams):
@@ -252,7 +252,7 @@ def one_scene(arg):
 SPLIT = {'rolling_ramp_objects': 6, 'objects_falling': 2, 'obstruction': 2, 'towers': 2, 'wrecking_ball': 2}   # processes per scene (~200 bodies per
                                                                                                             # rolling_ramp_objects run: the slowest)
 if __name__ == '__main__':
-    os.makedirs(OUT + '/' + LOGD, exist_ok=True)
+    os.makedirs(OUT + '/' + LOGD, exist_ok=True); print('set', SET, 'mapping', NT.mode_of(SET), 'content frames', CF[:6], '...', flush=True)
     from multiprocessing import Pool
     tasks = [(s, i, SPLIT.get(s, 1)) for s in (sys.argv[1:] or hfnv.SCENES) for i in range(SPLIT.get(s, 1))]
     with Pool(len(tasks)) as Pp: Pp.map(one_scene, tasks, chunksize=1)
