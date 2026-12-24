@@ -3,8 +3,9 @@
 Runs that differ only in the seed are one row: mean +- standard deviation over the seeds (n = the 'seeds' column; +- is 0 for one seed).
 If the results carry the per-clip metrics (train_dyn.py --norm clip), the table uses them (suffix _c: mean per clip then over clips; _s: mean
 per clip, per scene, then over scenes); otherwise the pooled-over-bodies numbers of the first E0 runs."""
+import os
 import sys, json, glob, math, collections
-D = sys.argv[1] if len(sys.argv) > 1 else '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/runs/lpd-e0'
+D = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))) + '/runs/lpd-e0'
 groups = collections.defaultdict(list); new = False
 for f in sorted(glob.glob(D + '/*/result.json')):
     r = json.load(open(f)); a = r['args']

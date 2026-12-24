@@ -6,7 +6,7 @@ RUN:vae, RUN:static -> rec.<arm>.jsonl). Per run: the Verified-formula score x 1
 --base RUN: paired difference of every other run to it on the views both have (mean, views better / worse, 95 % bootstrap interval over
 the 66 scenarios, 2000 resamples, seed 0)."""
 import os, sys, json, glob, random
-OUT = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/runs/lpd-piq'; KEYS = ('spatial', 'weighted_spatial', 'spatiotemporal', 'mse')
+OUT = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))) + '/runs/lpd-piq'; KEYS = ('spatial', 'weighted_spatial', 'spatiotemporal', 'mse')
 mean = lambda v: sum(v) / len(v) if v else None
 
 

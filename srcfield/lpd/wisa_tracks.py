@@ -39,7 +39,7 @@ from multiprocessing import Pool
 import numpy as np, cv2
 cv2.setNumThreads(1)
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; WISA = os.environ.get('LPD_WISA_ROOT', DW + '/data/wisa'); OUT = WISA + '/lpd'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); WISA = os.environ.get('LPD_WISA_ROOT', DW + '/data/wisa'); OUT = WISA + '/lpd'
 SETF = os.environ.get('LPD_WISA_SET', 'wisa_set.jsonl')   # another set of the same form (data/wisa/x2, data/physiq with piq_set.jsonl): <root>/<set file>, <root>/clips, <root>/lpd
 H, W, NF, TOK, GH, GW, REF = 384, 672, 107, 32, 12, 21, 16; P = GH * GW; NT = NF - 1 - REF; NPT = 16; MINPT = 4
 FB_REL, FB_ABS = 0.01, 0.5; QF = (20, 68, 90); HF = (12, 8, 4, 0)

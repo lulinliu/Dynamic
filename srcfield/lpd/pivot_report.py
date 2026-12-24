@@ -5,7 +5,7 @@ the other numbers are the ones logged in logs/lpd_jobs.txt / HANDOFF.md (quoted 
 import os, sys, json, glob, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probe_report as PR
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 CSS2 = """
 .ca{fill:var(--acc)}.cb{fill:var(--ring)}.cg{fill:var(--faint)}.cd{fill:var(--s4)}.ce{fill:var(--s0)}
 .la{stroke:var(--acc)}.lb{stroke:var(--ring)}.lg{stroke:var(--faint)}.ld{stroke:var(--s4)}.le{stroke:var(--s0)}

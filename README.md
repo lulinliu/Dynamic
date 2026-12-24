@@ -1,194 +1,166 @@
-# LPD-DiT：让视频扩散模型里的运动由“状态”决定
+# Dynamic World
 
-在视频扩散 Transformer（MiniMax H3，全程冻结或只加 LoRA）内部，维护一个沿**物理时间**演化的状态，让生成出来的运动由这个状态决定，而不是由去噪时抽到的噪声决定。
+给 MiniMax H3 看一段台球视频，白球正向红球滚去。模型能不能预测红球何时起动？如果把这个事件从预测的状态里移除，生成的视频还会让红球动起来吗？
 
-这个仓库是研究过程的代码和记录，不是一个可以直接安装使用的工具。所有实验都是单次运行、一个随机种子。
+这个项目把问题分成三步。先从前缀读出场景状态，再沿**物理时间**预测状态变化，最后在**扩散去噪**时让视频读取预测。两条时间轴可以相互作用。探针能读出碰撞、计划能预测碰撞、成片按计划发生碰撞，需要分别检验。
 
-- 想看**每个实验怎么测的、多少数据、结果多少**：[`srcfield/EXPERIMENTS.md`](srcfield/EXPERIMENTS.md)
-- 想看**按时间顺序的完整流水账**：[`srcfield/HANDOFF.md`](srcfield/HANDOFF.md)
+## 从这里开始
 
----
+`main` 保留已整理的源码和早期实验记录。**50 个 `method/*` 分支**分别收录方法和主要实验对照。每个分支都有 README、入口和相关实现。共用同一脚本的分支在 [methods.json](methods.json) 中标明各自的参数或选择值。步数、随机种子等参数变化留在同一分支。
 
-## 1. 动机
-
-### 1.1 要解决的问题
-
-现在的视频生成模型画面很像真的，但物理经常不对：该撞上的没撞上，没人碰的东西自己动了，同一个开头每次生成出来的运动都不一样。
-
-我们的判断分三层：
-
-1. **表面现象**：画面合理，物理错误。
-2. **原因**：一段画面里物体怎么动，应该由“状态”（物体在哪、怎么动、谁会碰到谁）决定；而现在是由扩散采样决定的，模型见过什么样的数据，就抽出什么样的运动。瓶颈在于状态准不准。
-3. **目标**：状态要放在扩散模型内部、放在去噪循环里，而不是在外面挂一个独立的小模拟器。
-
-### 1.2 支持这个判断的证据
-
-下面的数都来自 NVIDIA 仿真数据的 73 段测试片段，有仿真真值；定义见 `EXPERIMENTS.md` 第 0 节。
-
-**同一个开头，换一下噪声，运动就变了。** 给冻结的 H3 同样的 17 帧上下文，只换去噪的噪声种子（4 个）：
-
-| | 冻结 H3 | 把真实状态写进去 |
-|---|---|---|
-| 四个种子把同一个物体放在哪：彼此的散布 | 1.49 token | 1.30 token |
-| 四个种子的平均位置离真值多远 | 1.47 token | 1.38 token |
-| 四个种子都落在 1 个 token 之内的比例 | 21% | 25% |
-
-冻结模型的误差里，“种子之间的散布”和“整体偏差”一样大：一半的错来自噪声，换个种子就换一种错法。（1 个 token = 32 像素。）
-
-**成片里的“事件”经常是错的。** 只看上下文里静止的物体，问它之后有没有离开原地：
-
-| | 真实有事件，成片也有 | 真实没事件，成片却有 |
-|---|---|---|
-| 真实视频过一遍编解码（量法自检） | 0.98 | 0.004 |
-| 冻结 H3 | 0.70 | 0.28 |
-| 把真实状态写进去 | 0.84 | 0.10 |
-
-73 段里，冻结 H3 有 38 段“编出了没发生的事件”，11 段“漏掉了发生的事件”，9 段“不同种子说法不一”。
-
-**状态对了，成片就更对；但还远远不够。** 物体被放到正确位置且外观对得上的比例（成片命中率）：真实视频 1.00，冻结 H3 0.20，写入真实状态 0.33，写入预测状态 0.24–0.26。
-
-**更早一条线的证据**（`HANDOFF.md` 第 1 节）：外挂的运动模拟器用真值运动驱动时得分 75.7，用它自己的预测只有 27.8，不加任何东西的基线是 51.8。也就是说，把运动交给一个独立于扩散模型的小模块去预测，预测不准时比不加还差。
-
----
-
-## 2. 我（Claude）对这个项目的理解
-
-这一节是写代码和跑实验的助手对项目的理解，不是项目负责人的原话。负责人的判断见第 1 节。
-
-### 2.1 一句话
-
-这个项目要证明并做到一件事：**视频里的运动应该是状态的函数，而不是噪声的函数**。状态在模型内部、沿物理时间演化；扩散过程负责把它画出来，不负责决定它。
-
-### 2.2 我认为已经站得住的
-
-- **“噪声决定运动”是可以量出来的**，而且占了误差的一半：冻结模型在不同噪声种子之间的散布和它的整体偏差一样大。
-- **错有两种，要分开治。** 一种是方差：同一个开头，不同种子生成不同的物理。另一种是偏差：不管什么种子，该发生的事件都没发生（或者凭空编出事件）。前者靠把状态定下来，后者靠把状态定对。
-- **把状态写进去有用，光对齐没用**（就目前测到的）。把真实状态写进模型，成片里事件说中率从 0.70 到 0.84，误报从 0.28 到 0.10；把隐藏状态往事件上对齐，成片没有变化。
-- **预测状态的难点是事件，不是外推。** 物体顺着惯性走的那一段，模型自己就会；难的是谁碰到谁、什么时候、碰了之后怎么走。
-- **物体之间的关系和数据量是两个确实有效的杠杆。** 让物体互相注意，被撞物体的误差降 36%；训练片段从 521 加到 3,221，各种做法都变好。
-
-### 2.3 我说错过、后来改掉的
-
-| 我原来的说法 | 后来的数据 | 现在的说法 |
-|---|---|---|
-| H3 已经懂物理，只是没读出来、没用上 | 只从 H3 读，预测命中率比“不动”只高 0.10；训 LoRA 也不增加 | 它会外推，相互作用的知识要靠训练补 |
-| 给了真实状态，Render 就够了 | 换成仿真真值评测后，真实状态下成片命中率只有 0.27–0.35 | 那是光流评测的下限造成的假象；状态只有质心位置，不够画对翻滚和遮挡的物体 |
-| H3 不会预测相互作用 | 线性探针读“谁会被撞”AUC 0.89 | 它知道谁会被撞，不知道什么时候 |
-| H3 不知道碰撞什么时候发生 | 核查发现所有探针都把时间平均掉了 | 还不知道，正在用保留时间的读法重测 |
-| 用仿真器当老师教一个动力学模型 | 负责人指出这和已有工作撞车 | 仿真只当尺子；贡献要放在“事件”和“状态怎么进入模型”上 |
-
-### 2.4 我认为真正的难点在哪
-
-1. **事件的时间。** “谁会被撞”已经能预测到 0.93，但“什么时候”平均差 16–18 帧；上下文结束 1.3 秒之后才发生的事件，现在没有任何做法比“不预测”好。
-2. **不确定性该放在哪。** 只看位置和速度，未来确实有几种可能。我的理解是随机性应该放在状态里（先定下是哪一种），画面照着确定的状态画；而不是让去噪过程自己去抽。
-3. **状态说了算吗。** 把被撞物体的状态改成“不动”，成片里三分之二还是动了。在分清这是模型自己补出了碰撞还是量法的问题之前，“状态决定运动”这句话还不成立。
-4. **状态里该放什么。** 每个物体一个质心点不够；需要形状、朝向，或者干脆是表面上的点。这同时限制了预测的上限和成片的上限。
-5. **怎么走到真实视频和非刚体。** 我的想法是把“事件”放宽成“按已有内容搬运解释不了的那个时刻和位置”：碰撞是速度突变，破碎是一组点分开，泼溅和烟花是新轨迹出现。这还只是设想，没有实验。
-
-### 2.5 做成了是什么样
-
-三个能量出来的结果，先在仿真上、再到真实视频：
-
-- 同一个开头换噪声，运动不变（种子散布接近 0）。
-- 成片里的事件对（说中率和误报接近编解码的 0.98 和 0.004）。
-- 改状态里的一个事件，成片跟着变，其余不变。
-
-### 2.6 我不会主张的
-
-- “用仿真器教动力学”：已有 PhysCtrl、MotionCore、Particle Forcing 等工作。
-- “并行去噪算不了连锁碰撞”：已有人从理论和实验上论证过。
-
----
-
-## 3. 做法总览
-
-### 3.1 三个部件
-
-```mermaid
-flowchart LR
-    V["17 帧上下文"] --> H["冻结的 H3<br/>隐藏状态"]
-    H -->|Extract 读出| S0["初始状态 S0<br/>每个物体的位置和速度"]
-    S0 -->|Evolve 沿物理时间滚动| ST["状态轨迹 S1..T"]
-    ST -->|Render 写回| D["H3 去噪<br/>生成后 90 帧"]
-    D -.->|去噪循环里重读、修正| S0
+```sh
+git clone https://github.com/lulinliu/Dynamic.git
+cd Dynamic
+python3 methods.py
+python3 methods.py mix21-joint
+python3 methods.py --check
+git switch method/lpd-structured
+python3 methods.py
 ```
 
-- **Extract**：从 H3 的隐藏状态里读出初始状态。
-- **Evolve**：沿**物理时间**一步步往后推状态，物体之间互相作用。
-- **Render**：H3 在每个去噪步读整条状态轨迹，照着它生成画面。
+已有完整克隆时，先用 `git fetch origin` 更新远端引用。回到总览用 `git switch main`。上面只需要 Python 3.9+ 和 Git。[`methods.py`](methods.py) 只检查清单、解析源码和展示入口，既不下载模型，也不启动训练。已有依赖的环境可以继续做下面的 CPU 自检。
 
-关键的区分是两种时间：**物理时间**（视频里第几帧）和**扩散时间**（去噪到第几步）。状态只沿物理时间演化，在整个去噪过程中是同一个东西，不应该每一步都跟着噪声重新决定一遍。
+## 当前方法
 
-### 3.2 设定
+2026-12-24 整理。后期实现取自 `c451efc` 所在的工作树及当时实际使用的未跟踪模块。mix21 采用 `rel_de94bdf6893be595`，Z 采用 v8。为保留原导入关系，后期模型沿用 [srcfield/handoff](srcfield/handoff) 下面的代码路径。
 
-- **底座**：MiniMax H3，50 个 block。任务是续写：给 17 帧（5 个 latent），生成后面 90 帧（27 个 latent）。
-- **数据**：NVIDIA 物理仿真数据集，9 类场景（台球、保龄球、多米诺、落物、斜坡等），有每个物体每一帧的真值位置。训练 521 段（后来加到 3,221 段），测试 73 段。真实视频上用过 WISA 和 Physics-IQ。
-- **评测**：用仿真真值直接量，不用光流。量三样：状态预测准不准、成片里物体有没有被放对、成片里的事件对不对。
+### mix21 · 七路对照
 
----
+要比较训练数据量，先看 `fm` 和 `fm1k`。要比较视频与计划如何交换信息，先看 `bi`、`joint`、`pa0` 和 `paback`。后两者只改变回读损失的权重。`fmalign` 在训练时给隐藏状态加入额外监督。
 
-## 4. 做到哪了
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/mix21-fm`](https://github.com/lulinliu/Dynamic/tree/method/mix21-fm) | 纯 Flow Matching | [`arm_fm_v2.py`](srcfield/handoff/mix21_fm/arm_fm_v2.py) |
+| [`method/mix21-fm1k`](https://github.com/lulinliu/Dynamic/tree/method/mix21-fm1k) | 固定千条子集的 FM | [`arm_fm_v2.py`](srcfield/handoff/mix21_fm/arm_fm_v2.py) |
+| [`method/mix21-bi`](https://github.com/lulinliu/Dynamic/tree/method/mix21-bi) | 双向状态回读 | [`mix21_env.py`](srcfield/handoff/mix21/releases/rel_de94bdf6893be595/mix21_env.py) |
+| [`method/mix21-fmalign`](https://github.com/lulinliu/Dynamic/tree/method/mix21-fmalign) | 隐藏状态对齐 | [`fmalign.py`](srcfield/handoff/mix21_align/fmalign.py) |
+| [`method/mix21-joint`](https://github.com/lulinliu/Dynamic/tree/method/mix21-joint) | 计划与视频联合去噪 | [`arm_joint_v2.py`](srcfield/handoff/mix21_joint/arm_joint_v2.py) |
+| [`method/mix21-pa0`](https://github.com/lulinliu/Dynamic/tree/method/mix21-pa0) | Plan Ahead · 无回读损失 | [`pa_arm_r7.py`](srcfield/handoff/mix21_pa/pa_arm_r7.py) |
+| [`method/mix21-paback`](https://github.com/lulinliu/Dynamic/tree/method/mix21-paback) | Plan Ahead · 有回读损失 | [`pa_arm_r7.py`](srcfield/handoff/mix21_pa/pa_arm_r7.py) |
 
-| 阶段 | 做了什么 | 得到什么 |
-|---|---|---|
-| M0–M9 | 第一版 Extract → Evolve → Render；状态用交叉注意力写回 | 状态预测停在“不动”误差的六成左右；写回后模型动得太少 |
-| M10–M16 | Render 换成直接搬运画面；状态按物体组织；加数据、三维状态、多相机 | 给真实状态时搬运很准；预测状态仍是瓶颈；加数据是唯一稳定有效的办法 |
-| M17–M24 | 给 H3 加 LoRA；把状态做成 H3 序列里的 token；载体 token；Physics-IQ | 能把状态写进去并让成片跟随幅度；从 H3 内部读出的状态并不比外部小模型准 |
-| M25–M26 | 逐层 × 噪声强度的探针；换掉光流的成片评测 | 物理信息在第 33–42 层最清楚；成片评测显示即使给真实状态也只有 0.27–0.35 |
-| M27（现在） | 转向“相互作用事件”；事件探针、事件头、时间轴、种子实验 | 见下一节 |
+七路由 [mix21_env.py](srcfield/handoff/mix21/releases/rel_de94bdf6893be595/mix21_env.py) 分派。[mix21_data.py](srcfield/handoff/mix21/releases/rel_de94bdf6893be595/mix21_data.py) 将前缀条件和未来监督分开。[mix21_ddp.py](srcfield/handoff/mix21/releases/rel_de94bdf6893be595/mix21_ddp.py) 校验清单，再进入 [DDP 训练循环](srcfield/handoff/mix21_ddp_core/ddp_core_r5.py)。计划中的六个通道描述局部画面变化，不能直接解释为物体的三维轨迹。
 
----
+### Z · 跨去噪步状态
 
-## 5. 现在的方向：对齐碰撞和相互作用，并给状态一个时间轴
+这组独立对照比较每步传递 Z 和每步重建 Z。两者共享同一实现，用 `--arm` 选择，不计入上面的七路。
 
-探针和读出头实验把问题收窄了：
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/zcarry`](https://github.com/lulinliu/Dynamic/tree/method/zcarry) | Z Carry | [`arm_z.py`](srcfield/handoff/mix21_z13/arm_z.py) |
+| [`method/zrebuild`](https://github.com/lulinliu/Dynamic/tree/method/zrebuild) | Z Rebuild | [`arm_z.py`](srcfield/handoff/mix21_z13/arm_z.py) |
 
-- **H3 会外推，不擅长相互作用。** 已经在动的物体，它能顺着往后推；原本静止、后来被撞动的物体才是难点，而这类物体只占运动物体的 7.6%，在按物体平均的损失里被淹掉。
-- **预测在事件之前是准的。** 上下文之后第 4 帧，预测位置有 95% 落在 1 个 token 内；到第 68 帧只剩 23%。错出在中途发生了什么。
-- **未来不是一条，是几条。** 只给一条预测，命中 0.49；给 8 条候选，最接近真值的那条是 0.73；但模型自己挑不出是哪一条。
-- **H3 线性地知道“谁会被撞”**（AUC 0.89），“什么时候”目前读不出。
+### M141 · Physical State Tokens
 
-所以现在把状态的单位从“整条轨迹”换成“事件”：谁会被撞、什么时候、撞后怎么动。第一个有效果的改动是给状态加一个**时间轴**（每个物体每一帧一个 token，物体之间在同一时刻互相注意）：
+E 写入 12 维显式量，N 和 V 写入 256 维隐状态。N 看同一时刻与初始记忆，V 额外看短时间窗内的历史。实现见 [arms_core.py](srcfield/handoff/session5_state/clean_arms_v3/arms_core.py)。
 
-| | 一次输出整条轨迹 | 加时间轴 |
-|---|---|---|
-| “谁会被撞” AUC | 0.905 | 0.93–0.94 |
-| 被撞的物体里说中“会动” | 0.69 | 0.80–0.83 |
-| 没被撞却说“会动” | 0.06 | 0.06–0.10 |
-| 开始时间误差 | 21.5 帧 | 16–18 帧 |
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/m141-e`](https://github.com/lulinliu/Dynamic/tree/method/m141-e) | 显式状态 E | [`train_short.py`](srcfield/handoff/session5_state/clean_train_short_v1/train_short.py) |
+| [`method/m141-n`](https://github.com/lulinliu/Dynamic/tree/method/m141-n) | 同时刻状态 N | [`train_short.py`](srcfield/handoff/session5_state/clean_train_short_v1/train_short.py) |
+| [`method/m141-v`](https://github.com/lulinliu/Dynamic/tree/method/m141-v) | 短时间窗状态 V | [`train_short.py`](srcfield/handoff/session5_state/clean_train_short_v1/train_short.py) |
 
-时间坐标用学习式编码、正弦还是 RoPE，差别在噪声范围内。
+### 单向与双向 DiT
 
----
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/bidit-uni`](https://github.com/lulinliu/Dynamic/tree/method/bidit-uni) | 单向写入 | [`bidit.py`](srcfield/handoff/bidit20/bidit.py) |
+| [`method/bidit-bi`](https://github.com/lulinliu/Dynamic/tree/method/bidit-bi) | 双向读写 | [`bidit.py`](srcfield/handoff/bidit20/bidit.py) |
 
-## 6. 已知的问题（读结果前请先看）
+### 视频初稿与状态修正
 
-- **很多早期实验把时间抹掉了。** 2026-12-12 核查代码发现：大多数读 H3 的实验要么只读最后一个上下文 latent，要么把 27 个未来 latent 取平均再读。受影响的结论（比如“H3 不知道碰撞什么时候发生”）正在用保留时间的读法重测。每个实验是哪种读法，见 `EXPERIMENTS.md` 第 0.6 节。
-- **没有达到判据的实验不少。** 事件对齐进 DiT 没有改变成片；把被撞物体的状态改成“不动”后成片里多数仍然动了；CoTracker 当事件标签召回率只有 0.42。这些都如实记在 `EXPERIMENTS.md` 的 M27。
-- **单次运行，没有误差条。** 相差 0.05 token 以内的数不要当结论。
-- **只在仿真数据和一个模型上做过。**
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/preview`](https://github.com/lulinliu/Dynamic/tree/method/preview) | Phase 1 · 去噪初稿 | [`preview_gen.py`](srcfield/handoff/session5_state/phase1_preview20/preview_gen.py) |
+| [`method/locked-corrector`](https://github.com/lulinliu/Dynamic/tree/method/locked-corrector) | Phase 2 · 固定读出头 | [`p2_train_r2.py`](srcfield/handoff/phase2_locked20/p2_train_r2.py) |
+| [`method/matched-write`](https://github.com/lulinliu/Dynamic/tree/method/matched-write) | Phase 2 · 匹配写入幅度 | [`clow_core_r2.py`](srcfield/handoff/phase2_clow20/clow_core_r2.py) |
 
----
+### 运行范围与已知缺件
 
-## 7. 仓库怎么读
+- 每个分支的 `methods.json` 记录入口、参数或方法选择值及文件范围。共享训练器会提到其他方法。比较多路或追踪跨分支依赖时使用 `main`。
+- 后期代码保留原校验逻辑。路径调整和脱敏改变了部分文件的哈希，Joint 等模块加载时会拒绝与原版校验值不匹配的文件。正式运行需要匹配的父权重、前缀和目标缓存、冻结清单、校验记录与环境。原环境未导出，M141 仅保留启动模板，原临时启动文件缺失。
+- 外部 mt3 运行依赖 `h3eval_ctx/h3e_core.py`、`protocol.py`、旧标签器 `piq_labels_v2` 及第三方 Physics-IQ 评分器、CoTracker 权重需单独提供。仅凭本仓库无法重放完整训练和实评。
+- [去噪预览](srcfield/handoff/session5_state/phase1_preview20/preview_gen.py)、[评测窗口生成](srcfield/handoff/mix21_eval/c_gen_r5f.py)和[配对统计](srcfield/handoff/mix21_eval/c_report_r5h.py)分别用于诊断与评测。原始数据、运行凭据和调度服务不随代码发布。
 
+## 早期运动推断与搬运
+
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/mt3-dynnet`](https://github.com/lulinliu/Dynamic/tree/method/mt3-dynnet) | mt3 · DynNet | [`h3_tia_dyn.py`](research/mt3/train/h3_tia_dyn.py) |
+| [`method/motion-disc`](https://github.com/lulinliu/Dynamic/tree/method/motion-disc) | MOTION-DISC | [`h3_tia_probe.py`](research/mt3/train/h3_tia_probe.py) |
+| [`method/source-field`](https://github.com/lulinliu/Dynamic/tree/method/source-field) | 逐步运动场读出 | [`h3_tia_src.py`](srcfield/ovf/h3_tia_src.py) |
+| [`method/closed-loop`](https://github.com/lulinliu/Dynamic/tree/method/closed-loop) | 运动场闭环搬运 | [`h3_tia_loop.py`](srcfield/ovf/h3_tia_loop.py) |
+| [`method/carrier-gate`](https://github.com/lulinliu/Dynamic/tree/method/carrier-gate) | 末帧归属与载体门控 | [`own16_gate.py`](srcfield/lpd/own16_gate.py) |
+
+## 用合成数据检查实现
+
+在 `main` 上准备好 PyTorch 2.x 和 NumPy 后，以下测试无需 H3 权重或视频。它们分别检查双向读写、保持显式读数不变的修正、匹配写入幅度、计划目标和计划网络。
+
+```sh
+python3 srcfield/handoff/bidit20/bidit.py selftest
+python3 srcfield/handoff/phase2_locked20/p2_core.py
+python3 srcfield/handoff/phase2_clow20/clow_core_r2.py
+python3 srcfield/handoff/mix21_pa/pa_energy.py selftest
+python3 srcfield/handoff/mix21_pa/pa_plan.py selftest
 ```
-srcfield/
-  EXPERIMENTS.md        每个实验：数据、怎么测的、结果、后来的更正
-  HANDOFF.md            按时间顺序的完整记录（约束、决定、每批结果）
-  lpd/                  代码；每个文件开头的说明写了它读什么、怎么读
-    h3rig.py            冻结 H3 的前向、采样、隐藏状态抽取
-    probe_h3.py         探针和所有读出头（事件头、时间轴、逐 latent 读法）
-    eval_gt.py          用仿真真值评测成片（位置、事件、种子散布）
-    sample.py           带状态的采样；改事件的对照
-    dit_state.py / dit_dyn.py / dit_carry.py   状态放进 H3 序列的三种做法
-    dit_align.py        把隐藏状态对齐到事件或轨迹
-    i2v_sample.py       H3 原生的图生视频基线
-    cot_events.py       CoTracker 事件对着仿真真值
-  slurm/                作业脚本（大多先跑几段冒烟再正式跑）
-  docs/                 报告页面的生成结果、看板数据
-  research_notes/       文献核对笔记
-probe_prep/             更早一条线的数据准备脚本
+
+## 早期 LPD-DiT
+
+<details>
+<summary>展开方法分支与代码入口（M0–M27）</summary>
+
+| 分支 | 方法 | 入口 |
+| --- | --- | --- |
+| [`method/lpd-direct`](https://github.com/lulinliu/Dynamic/tree/method/lpd-direct) | 直接预测 | [`train_dyn.py`](srcfield/lpd/train_dyn.py) |
+| [`method/lpd-recurrent`](https://github.com/lulinliu/Dynamic/tree/method/lpd-recurrent) | 隐状态递推 | [`train_dyn.py`](srcfield/lpd/train_dyn.py) |
+| [`method/lpd-structured`](https://github.com/lulinliu/Dynamic/tree/method/lpd-structured) | 结构化动力学 | [`train_dyn.py`](srcfield/lpd/train_dyn.py) |
+| [`method/object-dynamics`](https://github.com/lulinliu/Dynamic/tree/method/object-dynamics) | 物体间的相互作用 | [`train_obj.py`](srcfield/lpd/train_obj.py) |
+| [`method/flow-traj`](https://github.com/lulinliu/Dynamic/tree/method/flow-traj) | 轨迹 Flow Matching | [`gen_dyn.py`](srcfield/lpd/gen_dyn.py) |
+| [`method/flow-rec`](https://github.com/lulinliu/Dynamic/tree/method/flow-rec) | 递归 Flow Matching | [`gen_dyn.py`](srcfield/lpd/gen_dyn.py) |
+| [`method/cross-attention`](https://github.com/lulinliu/Dynamic/tree/method/cross-attention) | 交叉注意力写入 | [`render.py`](srcfield/lpd/render.py) |
+| [`method/splat`](https://github.com/lulinliu/Dynamic/tree/method/splat) | 位移场前向投影 | [`render_if.py`](srcfield/lpd/render_if.py) |
+| [`method/sequence-rows`](https://github.com/lulinliu/Dynamic/tree/method/sequence-rows) | 序列追加写入 | [`render_if.py`](srcfield/lpd/render_if.py) |
+| [`method/in-loop`](https://github.com/lulinliu/Dynamic/tree/method/in-loop) | 去噪循环中的状态更新 | [`inloop.py`](srcfield/lpd/inloop.py) |
+| [`method/transport`](https://github.com/lulinliu/Dynamic/tree/method/transport) | 画面搬运 | [`sample.py`](srcfield/lpd/sample.py) |
+| [`method/lora-bridge`](https://github.com/lulinliu/Dynamic/tree/method/lora-bridge) | Bridge LoRA | [`lora_render.py`](srcfield/lpd/lora_render.py) |
+| [`method/lora-read`](https://github.com/lulinliu/Dynamic/tree/method/lora-read) | Read LoRA | [`lora_render.py`](srcfield/lpd/lora_render.py) |
+| [`method/trajectory-head`](https://github.com/lulinliu/Dynamic/tree/method/trajectory-head) | 外接轨迹读出头 | [`lora_traj.py`](srcfield/lpd/lora_traj.py) |
+| [`method/state-token`](https://github.com/lulinliu/Dynamic/tree/method/state-token) | 每物体一个状态 token | [`dit_state.py`](srcfield/lpd/dit_state.py) |
+| [`method/carrier`](https://github.com/lulinliu/Dynamic/tree/method/carrier) | Carrier Tokens | [`dit_carry.py`](srcfield/lpd/dit_carry.py) |
+| [`method/dynamics-token`](https://github.com/lulinliu/Dynamic/tree/method/dynamics-token) | 逐时刻动力学 token | [`dit_dyn.py`](srcfield/lpd/dit_dyn.py) |
+| [`method/state-to-carrier`](https://github.com/lulinliu/Dynamic/tree/method/state-to-carrier) | 内部状态驱动载体 | [`sample.py`](srcfield/lpd/sample.py) |
+| [`method/event-align`](https://github.com/lulinliu/Dynamic/tree/method/event-align) | DiT 事件对齐 | [`dit_align.py`](srcfield/lpd/dit_align.py) |
+| [`method/h3-probe`](https://github.com/lulinliu/Dynamic/tree/method/h3-probe) | 逐层物理探针 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/event-head`](https://github.com/lulinliu/Dynamic/tree/method/event-head) | 事件读出头 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/event-time`](https://github.com/lulinliu/Dynamic/tree/method/event-time) | 带时间轴的事件头 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/latent-time`](https://github.com/lulinliu/Dynamic/tree/method/latent-time) | 逐 latent 读出 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/i2v`](https://github.com/lulinliu/Dynamic/tree/method/i2v) | 单帧 I2V 基线 | [`i2v_sample.py`](srcfield/lpd/i2v_sample.py) |
+| [`method/multi-trajectory`](https://github.com/lulinliu/Dynamic/tree/method/multi-trajectory) | 多候选轨迹 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/trajectory-selector`](https://github.com/lulinliu/Dynamic/tree/method/trajectory-selector) | H3 轨迹选择器 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/context-tokens`](https://github.com/lulinliu/Dynamic/tree/method/context-tokens) | 前缀 token 事件读出 | [`probe_h3.py`](srcfield/lpd/probe_h3.py) |
+| [`method/cotracker-events`](https://github.com/lulinliu/Dynamic/tree/method/cotracker-events) | CoTracker 事件标注 | [`cot_events.py`](srcfield/lpd/cot_events.py) |
+
+</details>
+
+### 在 CPU 上验证状态更新
+
+在 `main` 上准备好 PyTorch 2.x 和 NumPy 后运行下面两项。第一个用合成张量验证三种动力学模型的输出形状、初始静止条件和梯度。第二个检查物体模型的投影、惯性与多候选输出。
+
+```sh
+python3 srcfield/lpd/smoke_dynamics.py
+CUDA_VISIBLE_DEVICES="" python3 srcfield/lpd/model_obj.py
 ```
 
-数据、模型权重、运行输出和日志不在仓库里。
+### 数据、训练与评测
+
+- **前缀和未来**　早期续写配置在 [h3rig.py](srcfield/lpd/h3rig.py)。17 帧前缀编码成 5 个 latent，随后 90 帧对应 27 个 latent。图生视频基线只给一帧。
+- **缓存**　[数据准备](probe_prep/README.md)说明仿真轨迹、切片和标签。先看 [gt_tracks.py](srcfield/lpd/gt_tracks.py)，再看 [cache_feats.py](srcfield/lpd/cache_feats.py) 和 [cache_lat.py](srcfield/lpd/cache_lat.py)。注意原生 30 fps 和重采样片段的时间映射。
+- **环境**　训练和采样需要匹配的 CUDA、PyTorch、NumPy、PyAV、MiniMax H3 权重及支持所用 H3 接口的 diffusers。旧环境版本见数据准备文档。早期 `srcfield/lpd` 的 Python 入口默认以仓库为根目录。若数据与权重放在别处，可以把 `DYNAMIC_WORLD_ROOT` 设为包含 `data/` 和 `models/` 的绝对路径。外部依赖和额外输入随方法而变，详见分支说明。Slurm 脚本中的路径、分区和账户只适用于当时的环境。
+- **评测**　[eval_gt.py](srcfield/lpd/eval_gt.py) 用仿真真值检查成片，[piq_eval.py](srcfield/lpd/piq_eval.py) 是早期 Physics-IQ 入口。注意区分轨迹误差、成片中物体的位置与外观、交互事件的命中和误报。真值轨迹注入只给出执行上限。
+
+## 如何读实验记录
+
+[实验表](srcfield/EXPERIMENTS.md)按 M0–M27 列出输入、读出方式、测试集和更正。[历史交接](srcfield/HANDOFF.md)保留当时的设计取舍，[最初的研究概览](https://github.com/lulinliu/Dynamic/blob/1c7a5429f4d2518e8c71e82019a15bd758f13220/README.md)解释了为什么转向交互事件。
+
+例如 M27 的事件头显式保留时间后，预测哪些物体会起动和预测具体起动时刻仍是两项任务。把 27 个未来 latent 先取平均会丢掉时间信息。要核对影响，可以并排读 [事件头](https://github.com/lulinliu/Dynamic/tree/method/event-time) 与 [逐 latent 读出](https://github.com/lulinliu/Dynamic/tree/method/latent-time) 的输入配置。
+
+代码快照不包含训练数据、权重、推理视频或运行日志。请按对应实验的协议解读记录。分支存在只说明收录了实现，不能据此认定训练已完成或方法已优于基线。

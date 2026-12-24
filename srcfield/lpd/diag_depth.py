@@ -1,6 +1,7 @@
 """Why does the 3D state diverge with the other cameras? Depth statistics of the bodies by camera rank (0 = the clip's own camera)."""
+import os
 import numpy as np, sys
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/data/nvsynth/'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))) + '/data/nvsynth/'
 for name in ['mt3sub', 'nvx']:
     g = np.load(DW + name + '/lpd/gt_allcam.npz'); d = np.load(DW + name + '/lpd/gt_allcam_depth.npz')
     ok, off, rank, dep = g['ok'], g['off'], g['rank'], d['depth']; P = g['P']

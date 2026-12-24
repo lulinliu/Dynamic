@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """dit_align.py -- align the hidden states of H3's VIDEO tokens to INTERACTION EVENTS (user 2026-12-08: "专门去对齐 未来该怎么碰撞 或者怎么
-interact 的变量或者信息"; evidence page https://claude.ai/artifact/3CxQidSbLPGGdy2sQYjLoT, section 8, experiment 3).
+interact 的变量或者信息").
 
 Why on the video tokens: the in-DiT state rows (dit_state.py) read the state correctly, but the video did not use them (flow-matching error with the
 true state = with 'nothing moves'). Here nothing is appended to the sequence: the loss sits on the hidden states the video is generated from

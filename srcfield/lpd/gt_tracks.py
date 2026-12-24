@@ -21,7 +21,7 @@ Output: one file data/nvsynth/mt3sub/lpd/gt.npz (stems, scene, heldout, P, ok, o
 import os, sys, json, hashlib, collections
 import numpy as np
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub'); META = os.environ.get('LPD_META', DW + '/data/nvsynth/meta')
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub'); META = os.environ.get('LPD_META', DW + '/data/nvsynth/meta')
 OUT = SUB + '/lpd'
 WR, HR, NF, FPS, SFPS, H, W, TOK, GH, GW = 1920, 1080, 107, 24.0, 30.0, 384, 672, 32, 12, 21; NP_ = GH * GW; NR = 31
 OFF = [0, 4, 8, 12, 16]; tf = lambda k: 17 * (k // 5) + OFF[k % 5]

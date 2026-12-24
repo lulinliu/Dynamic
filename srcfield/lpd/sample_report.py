@@ -3,7 +3,7 @@
 usage: sample_report.py [runs/lpd-s1]"""
 import os, sys, json, glob, math
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 ORDER = ['base', 'ctrl', 'gtd', 'lpd-v1', 'lpd-v2', 'lpd-v3', 'lpd-v3-frz', 'lpd-v3-free']
 
 

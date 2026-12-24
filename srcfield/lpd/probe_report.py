@@ -3,7 +3,7 @@
 layer profiles, tables. TEXT.json holds the prose ({"lead": html, "sections": {key: html}}); the numbers and figures come from the results.
 Standard library only (login node: text / json)."""
 import os, sys, json, html
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; PR = DW + '/runs/lpd-probe'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); PR = DW + '/runs/lpd-probe'
 
 
 def load():

@@ -3,8 +3,9 @@
 (0.688), although 90 native frames are 3.0 s and 90 resampled frames 3.75 s? Same clips, same tokens (clip frame 16 is the same source frame),
 tracks of lpd/wisa_tracks.py on both versions. Compared at the SAME PHYSICAL TIME after frame 16: native future frame 5k <-> resampled future
 frame 4k (k / 6 s). CPU job, reads two tracks.npz, prints only."""
+import os
 import numpy as np
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 for name, pn, pr in (('PIQ', DW + '/data/physiq/nat/lpd/tracks.npz', DW + '/data/physiq/lpd/tracks.npz'),):
     zn, zr = np.load(pn), np.load(pr); sn = [str(s) for s in zn['stems']]; sr = [str(s) for s in zr['stems']]; assert sn == sr, 'clip order differs'
     Dn, Vn, Dr, Vr = zn['D'], zn['valid'], zr['D'], zr['valid']; t1 = np.array([s.endswith('_t1') for s in sn]); print(name, 'clips', len(sn), 'take-1', int(t1.sum()))

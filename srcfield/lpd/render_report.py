@@ -3,9 +3,10 @@
 Per arm and sigma: the held-out flow-matching error (mean over the 73 test clips) on all / moving / other future tokens, and PAIRED differences
 (same clips, same noise) on the moving tokens: arm - base and arm - ctrl, as mean +- standard error over clips, in % of the base error.
 shuf = the same arm fed the state of another clip. Negative difference = lower error than the reference."""
+import os
 import sys, json, glob
 import numpy as np
-D = sys.argv[1] if len(sys.argv) > 1 else '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World/runs/lpd-r1'
+D = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))) + '/runs/lpd-r1'
 R = {}
 for f in sorted(glob.glob(D + '/*/result.json')):
     r = json.load(open(f)); R[r['name']] = r

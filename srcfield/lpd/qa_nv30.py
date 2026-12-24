@@ -8,7 +8,7 @@ time mapping? Set names under data/nvsynth (mt3sub mt3sub30 meta | nvx nvx30 nvx
   C features feats.json next to the old one"""
 import os, sys, json, glob, collections
 import numpy as np
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; N = DW + '/data/nvsynth'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); N = DW + '/data/nvsynth'
 sys.path.insert(0, DW + '/probe_prep/scripts'); import nvtime as NT
 OLD, NEW, META = N + '/' + sys.argv[1], N + '/' + sys.argv[2], N + '/' + sys.argv[3]; REP = {}
 psnr = lambda a, b: float(10 * np.log10(255.0 ** 2 / max(1e-9, np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))))

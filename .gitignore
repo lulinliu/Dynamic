@@ -5,8 +5,6 @@
 !/srcfield/
 !/probe_prep/
 /srcfield/logs/
-/srcfield/corr/
-/srcfield/ovf/
 /probe_prep/logs/
 /probe_prep/bundle/
 __pycache__/
@@ -17,3 +15,25 @@ __pycache__/
 *.mp4
 *.tmp
 /srcfield/docs/pivot_assets/
+!/methods.py
+!/methods.json
+!/research/
+
+# Track source files in the imported directories.
+/srcfield/corr/*
+!/srcfield/corr/*.py
+/srcfield/ovf/*
+!/srcfield/ovf/*.py
+/srcfield/handoff/**
+!/srcfield/handoff/**/
+!/srcfield/handoff/**/*.py
+!/srcfield/handoff/**/*.sbatch
+/research/**
+!/research/**/
+!/research/**/*.py
+*.safetensors
+*.ckpt
+*.pem
+*.key
+.env
+.env.*

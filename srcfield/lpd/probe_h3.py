@@ -28,6 +28,8 @@ import numpy as np, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import h3rig as H3, train_dyn as TD, cache_lat as CL
 from h3rig import NC, NL, P, NF, log
+FOUR = os.environ.get('PROBE_FOUR', '') == '1'    # only the four read-out heads of the paired-video comparison (per-body history / per-body H3 layer 36 / attention + history / attention + history + H3 layer 36)
+EXPD = os.environ.get('PROBE_EXPORT', '')        # a folder: every mlp / setnet head writes its test prediction to <folder>/<run name>/<head>/pred_test.npz (the format of dit_state.py --export, read by sample.py --state-file)
 ST = os.environ.get('PROBE_ST', '') == '1'        # with PROBE_KONLY: the event head with an explicit TIME axis (one token per body and scored frame; the time coordinate is a learned embedding, a sinusoid or a temporal RoPE)
 TFUT = os.environ.get('PROBE_TFUT', '') == '1'    # the H3 read-out with the future latents kept APART (27 tokens per body, last layer of --xlayers) instead of their mean; with / without a time coordinate
 TOK = os.environ.get('PROBE_TOK', '') == '1'      # experiment 1b: the event head reads the body's own TOKENS on the 5 context latents (layer = the middle one of --xlayers), no pooling; --lean / --extra
@@ -252,11 +254,16 @@ def run_sim(a, dev):
         mlp*      a small MLP (in -> 1024 -> 512 -> 44, Huber, AdamW, the epoch with the best validation error) on one layer / on the
                   concatenation / on the concatenation + observed motion and position"""
         o = {}; WV and waves(torch.zeros_like(Ytr), 'zero', o); o['zero_hit1'] = hit_rows(torch.zeros_like(Ytr), bte); o['zero_hit05'] = hit_rows(torch.zeros_like(Ytr), bte, 0.5); aux = torch.cat([Yh / 2.0, (g['q'][rc, rb] / torch.tensor([GW, GH], device=dev)).double()], 1); aux = stdz(aux, btr)
-        for l in ([] if KONLY or TOK or TFUT else XL):
+        for l in ([] if KONLY or TOK or TFUT or FOUR else XL):
             X = torch.cat([stdz(Fb[LI[l], :, 0].to(dev).double(), btr), aux * 8.0], 1); o['lin+hist_l%d' % l] = best(ridge(X, Y, btr), lambda p: ade_rows(p, bva), test_traj, higher=False)[0]['ade68_c']      # x8: the 10 extra inputs must not be drowned by 5376 features under one ridge penalty
-        XM = None if KONLY or TOK or TFUT else torch.cat([stdz(Fb[LI[l], :, f_].to(dev).float(), btr) for l in XL for f_ in (0, 1)], 1)                                                                    # (NB, len(XL) * 2 * HD) float32
+        XM = None if KONLY or TOK or TFUT or FOUR else torch.cat([stdz(Fb[LI[l], :, f_].to(dev).float(), btr) for l in XL for f_ in (0, 1)], 1)                                                                    # (NB, len(XL) * 2 * HD) float32
         if not lean: Xd = XM.double(); Xt = Xd[btr]; K = Xt @ Xt.T / Xd.shape[1]; s_ = float(K.diagonal().mean()); ym = Y[btr].mean(0, keepdim=True); Ka = Xd @ Xt.T / Xd.shape[1]; I = torch.eye(len(Xt), dtype=K.dtype, device=dev)
         if not lean: o['multi_lin'] = best([Ka @ torch.linalg.solve(K + lam * s_ * I, Y[btr] - ym) + ym for lam in LAMS], lambda p: ade_rows(p, bva), test_traj, higher=False)[0]['ade68_c']; del Xd, Xt, K, Ka, I
+        def export(bp, tag):                                                    # the head's prediction on the test clips as a state file (no ground truth in it: D is the prediction, 0 for bodies without a row)
+            if not EXPD: return
+            Pd = torch.zeros(len(te), g['qm'].shape[1], NFV, 2, device=dev); Pd[kte, rb[bte]] = bp[bte][:, :2 * NFV].reshape(-1, NFV, 2).float(); Qs = int(np.diff(np.load(a.cache + '/gt.npz')['off']).max()); assert float(Pd[:, Qs:].abs().sum()) == 0.0
+            od = '%s/%s/%s' % (EXPD, a.name, tag.replace('+', '_')); os.makedirs(od, exist_ok=True); assert not os.path.exists(od + '/pred_test.npz') or a.name == 'sm', 'an export exists already: ' + od
+            np.savez(od + '/pred_test.tmp.npz', clips=np.array(te, np.int64), stems=np.array([stems[c] for c in te]), frames=np.array(EVF, np.int64), D=Pd[:, :Qs].cpu().numpy(), step=0, ade68_c=o[tag], moving=o[tag + '_moving'], triggered=o[tag + '_triggered'], head=tag, train_clips=len(tr)); os.replace(od + '/pred_test.tmp.npz', od + '/pred_test.npz'); log('EXPORT %s -> %s/pred_test.npz (ade68_c %.4f, triggered %.4f)' % (tag, od, o[tag], o[tag + '_triggered']))
         def mlp(Xin, tag):
             torch.manual_seed(0); net = torch.nn.Sequential(torch.nn.Dropout(0.1), torch.nn.Linear(Xin.shape[1], 1024), torch.nn.GELU(), torch.nn.Linear(1024, 512), torch.nn.GELU(), torch.nn.Linear(512, 2 * NFV)).to(dev)
             torch.nn.init.zeros_(net[-1].weight); torch.nn.init.zeros_(net[-1].bias); opt = torch.optim.AdamW(net.parameters(), lr=3e-4, weight_decay=0.05); itr = btr.nonzero()[:, 0]; Yt = Ytr.float(); bv, bp = 1e9, None; ep_ = 40
@@ -269,9 +276,9 @@ def run_sim(a, dev):
                     net.eval()
                     with torch.no_grad(): pr = torch.cat([net(Xin[k_:k_ + 2048]) for k_ in range(0, len(Xin), 2048)]).double(); v = ade_rows(pr, bva)
                     if v < bv: bv, bp, be = v, pr, ep
-            tt_ = test_traj(bp); o[tag] = tt_['ade68_c']; o[tag + '_hit1'] = hit_rows(bp, bte); o[tag + '_hit05'] = hit_rows(bp, bte, 0.5); o[tag + '_moving'] = tt_['moving']; o[tag + '_triggered'] = tt_['triggered']; o[tag + '_val'] = bv; o[tag + '_epoch'] = be; WV and waves(bp, tag, o)
-        for l in ([] if KONLY or SEL or TOK or TFUT else XL): mlp(stdz(Fb[LI[l], :, 0].to(dev).float(), btr), 'mlp_l%d' % l)
-        if not (KONLY or SEL or TOK or TFUT): mlp(XM, 'mlp_multi'); mlp(torch.cat([XM, aux.float()], 1), 'mlp_multi+hist'); mlp(aux.float(), 'mlp_hist_only')
+            tt_ = test_traj(bp); o[tag] = tt_['ade68_c']; o[tag + '_hit1'] = hit_rows(bp, bte); o[tag + '_hit05'] = hit_rows(bp, bte, 0.5); o[tag + '_moving'] = tt_['moving']; o[tag + '_triggered'] = tt_['triggered']; o[tag + '_val'] = bv; o[tag + '_epoch'] = be; WV and waves(bp, tag, o); export(bp, tag)
+        for l in ([] if KONLY or SEL or TOK or TFUT or FOUR else XL): mlp(stdz(Fb[LI[l], :, 0].to(dev).float(), btr), 'mlp_l%d' % l)
+        if not (KONLY or SEL or TOK or TFUT or FOUR): mlp(XM, 'mlp_multi'); mlp(torch.cat([XM, aux.float()], 1), 'mlp_multi+hist'); mlp(aux.float(), 'mlp_hist_only')
         def fr_(p, tag):                                                     # per scored frame <= 68, pooled over the dynamic test bodies: share within 1 token, mean error (tokens)
             e = (p[:, :2 * NFV].reshape(-1, NFV, 2) - Ytr.reshape(-1, NFV, 2)).norm(dim=-1); w = vfi & (bte & dyn)[:, None]
             for j_ in range(NFV):
@@ -307,7 +314,7 @@ def run_sim(a, dev):
                             ix, pad = batch(call[k_:k_ + 64]); pr[ix[~pad]] = net(Xin[ix], pad, None if Xf is None else Xf[ix])[~pad].double()
                     v = ade_rows(pr, bva)
                     if v < bv: bv, bp, be = v, pr, ep
-            tt_ = test_traj(bp); o[tag] = tt_['ade68_c']; o[tag + '_hit1'] = hit_rows(bp, bte); o[tag + '_hit05'] = hit_rows(bp, bte, 0.5); o[tag + '_moving'] = tt_['moving']; o[tag + '_triggered'] = tt_['triggered']; o[tag + '_val'] = bv; o[tag + '_epoch'] = be; WV and waves(bp, tag, o)
+            tt_ = test_traj(bp); o[tag] = tt_['ade68_c']; o[tag + '_hit1'] = hit_rows(bp, bte); o[tag + '_hit05'] = hit_rows(bp, bte, 0.5); o[tag + '_moving'] = tt_['moving']; o[tag + '_triggered'] = tt_['triggered']; o[tag + '_val'] = bv; o[tag + '_epoch'] = be; WV and waves(bp, tag, o); export(bp, tag)
             if KONLY: fr_(bp, tag)
         def setk(Xin, tag, K, ep_=40, bs=32, d=512, Xf=None, cw=0.1):      # Xf: H3 features that enter ONLY the K logits (dropout 0.3 -> 256 -> K, zero-initialised): the trajectories stay a function of Xin, the features may only choose; cw = weight of the cross-entropy
             """the set head with K trajectories per body + one logit per trajectory (relaxed winner-takes-all per body, cross-entropy on the winner).
@@ -499,6 +506,8 @@ def run_sim(a, dev):
                     v = ade_rows(pr, bva)
                     if v < bv: bv, bp, be = v, pr, ep
             trep(bp, bv, be, tag); evrep(bp, tag, NO, bp[:, NO], bp[:, NO + 1:].argmax(1), bp[:, NO] > 0)
+        if FOUR:     # the four heads of the paired-video comparison, nothing else (same inputs, seeds and training as in the full --lean / --extra run)
+            X36 = stdz(Fb[LI[XL[len(XL) // 2]], :, 0].to(dev).float(), btr); WV and waves(torch.zeros_like(Ytr), 'zero', o); mlp(aux.float(), 'mlp_hist_only'); mlp(X36, 'mlp_l%d' % XL[len(XL) // 2]); setnet(aux.float(), 'set_hist_only'); setnet(aux.float(), 'set2_l%d+hist' % XL[len(XL) // 2], Xf=X36); return o
         if TFUT:     # the time-resolved H3 read-out: a reference without H3 (positions only), then the 27 future-latent tokens with / without a time coordinate
             waves(torch.zeros_like(Ytr), 'zero', o); fr_(torch.zeros_like(Ytr), 'zero'); setev(aux[:, 8:].float(), 'setev_pos_w1', tw=1.0); tfut('tf_mean', 'mean'); tfut('tf_bag', 'bag'); tfut('tf_learned', 'learned'); tfut('tf_rope', 'rope'); return o
         if KONLY and ST:   # the event head with a time axis, three time coordinates; reference = the one-shot event head

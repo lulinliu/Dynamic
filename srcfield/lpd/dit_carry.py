@@ -109,9 +109,11 @@ class CarryArm:
         import gen_dyn as GD
         return GD.gt_field(self.g, int(ci))[0].float()
 
-    def arm(self, ci, D=None):
+    def arm(self, ci, D=None, who=None):
+        """who (90, P, 2): the field that SELECTS the carried tokens (those that move in it); default: D itself for a predicted state, the true field when a
+        true-state arm is handed another D. An edit of the true state must pass who explicitly, or the edited tokens silently lose their carriers."""
         assert self.cr is not None, 'CarryArm.load was not called'; own = self.field(ci); given = D is not None; D = own if D is None else D.float()
-        src, pos, nm = self.cr.rows(D, 1.0, None if (self.pred or not given) else own); self.cr.set(src, pos)
+        src, pos, nm = self.cr.rows(D, 1.0, who.float() if who is not None else (None if (self.pred or not given) else own)); self.cr.set(src, pos)
         self.st['clips'] += 1; self.st['rows'] += len(src); self.st['carried'] += nm; self.st['max_rows'] = max(self.st['max_rows'], len(src)); return D
 
     def disarm(self):

@@ -4,7 +4,7 @@ constant-velocity path from the last 4 context frames is WORSE than 'not moving'
 Dynamic bodies (moving more than 0.25 token within 68 future frames, in frame at 16, valid to frame 20) of the held-out clips and of all clips."""
 import os, sys, json
 import numpy as np
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; C = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub') + '/lpd'; print('set', C, flush=True)   # another set: LPD_SUB
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); C = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub') + '/lpd'; print('set', C, flush=True)   # another set: LPD_SUB
 z = np.load(C + '/gt.npz'); P, ok, off, held, scene = z['P'].astype(np.float64), z['ok'], z['off'], z['heldout'], [str(s) for s in z['scene']]
 dep = np.load(C + '/gt_depth.npz')['depth']; nb = np.diff(off); clip = np.repeat(np.arange(len(nb)), nb); R = 16
 inf = ok[:, :R + 5].all(1) & (P[:, R, 0] >= 0) & (P[:, R, 0] <= 21) & (P[:, R, 1] >= 0) & (P[:, R, 1] <= 12)

@@ -206,7 +206,9 @@ def main():
     ap.add_argument('--tr-slo', type=float, default=float(os.environ.get('LPD_TR_SLO', '0.7')), help='transport: carried content is held on the preview while sigma > this')
     ap.add_argument('--tr-preview', action='store_true', default=os.environ.get('LPD_TR_PREVIEW', '') == '1', help='transport: no sampling, the preview itself is scored (the ceiling of the field)')
     ap.add_argument('--lora', default=os.environ.get('LPD_LORA', ''), help='a lora_render.py checkpoint: its LoRA is injected into H3 after the parity check of the base model (bridge arm: use with --transport com --tr-warp pix and the same --tr-slo / --steps it was trained for)')
-    ap.add_argument('--event-edit', default=os.environ.get('LPD_EVENT_EDIT', ''), choices=['', 'freeze', 'delay'], help='for an arm that injects the TRUE field: edit the EVENT of the bodies that are still in the context and get struck later (cls 2): freeze = they never move (the collision does not happen for them), delay = they start 16 frames later; every other token keeps its true state. Does the video follow the edited event?')
+    ap.add_argument('--event-edit', default=os.environ.get('LPD_EVENT_EDIT', ''), choices=['', 'freeze', 'delay', 'drop', 'stay', 'avoid', 'avoid2', 'pin'], help='(drop / stay / avoid, 2026-12-12: ONE event per clip from --edit-file, the carried tokens are selected from the ORIGINAL true field: drop = the target has no carrier, stay = the target is carried at its place, avoid = the striker stops 6 frames before the onset and the target and the later-struck bodies stay. freeze / delay are the first version, which silently DROPPED the carriers of the edited bodies.) for an arm that injects the TRUE field: edit the EVENT of the bodies that are still in the context and get struck later (cls 2): freeze = they never move (the collision does not happen for them), delay = they start 16 frames later; every other token keeps its true state. Does the video follow the edited event?')
+    ap.add_argument('--edit-file', default=os.environ.get('LPD_EDIT_FILE', ''), help='four_pick.py output: the events (target, striker, onset, later_struck) of the test clips, for --event-edit drop / stay / avoid')
+    ap.add_argument('--state-none', action='store_true', default=os.environ.get('LPD_STATE_NONE', '') == '1', help='with --carry: the carrier LoRA WITHOUT any state (a zero field: no carrier row) -- the no-state control of the same checkpoint')
     ap.add_argument('--carry', default=os.environ.get('LPD_CARRY', ''), help='a dit_carry.py checkpoint: carrier tokens at the positions the state gives (the true field, or --state-from); LoRA injected after the parity check of the base model')
     ap.add_argument('--tr-warp', default=os.environ.get('LPD_TR_WARP', 'block'), choices=['block', 'pix', 'pixs', 'mix'], help='transport: block = 32 px blocks of the token field; mix = pix for the bodies with a contour + blocks for the moving bodies without one; pix = per pixel along the body contours (mask16.npz), per-body displacements; pixs = pix + scaling by the true depth (true state only)')
     ap.add_argument('--tr-holes', default=os.environ.get('LPD_TR_HOLES', 'free'), choices=['free', 'bg'], help='transport: the vacated places are free from the start, or held on the background fill while sigma > --tr-slo')
@@ -221,6 +223,8 @@ def main():
     g, stems, scene, held = TD.load_gt(a.cache, dev); n = len(stems); sp = TD.splits('id', stems, scene, held, g)
     _cs = os.environ.get('LPD_CLIP_STRIDE', ''); tid = [int(i) for i in sp['test_id']]      # 'S' or 'S:O': every S-th test clip from offset O, BEFORE --limit (seed-variance runs: LPD_SEEDK = k gives the noise of sample k of the seed rule)
     if _cs: tid = tid[(int(_cs.split(':')[1]) if ':' in _cs else 0)::int(_cs.split(':')[0])]
+    _cl = os.environ.get('LPD_CLIPS', '')                                    # LPD_CLIPS=ci,ci,...: only these test clips (paired small samples)
+    if _cl: _w = [int(x) for x in _cl.split(',')]; assert set(_w) <= set(tid), 'LPD_CLIPS names a clip that is not a test clip'; tid = [c for c in tid if c in _w]
     idx = tid[:a.limit] if a.limit else tid; assert len(idx) > 0
     z = np.load(a.cache + '/gt.npz'); Pall, okall, off = z['P'], z['ok'], z['off']; assert [str(s) for s in z['stems']] == stems
     rig = H3.Rig(a.model, dev, act_ckpt=False); lat = H3.lat_loader(a.cache, n, dev); mov = H3.MovLabels(stems, dev)
@@ -309,7 +313,7 @@ def main():
         def obj_field(ci):
             Db = torch.from_numpy(FD[fcl.index(int(ci))]).to(dev).float().transpose(0, 1); full = torch.cat([torch.zeros_like(Db[:1]), Db], 0); Df = full[j0] + wt * (full[j1] - full[j0])      # (90, Q, 2), tokens
             if FM is not None: Df = Df * (torch.from_numpy(FM[fcl.index(int(ci))]).to(dev) > 0.5)[None, :, None].to(Df.dtype)                      # the state's own move / stay decision
-            GD.gt_field(g, ci); own = GD._OWN[id(g)][0][int(ci)]; keep = (own >= 0) & g['qm'][int(ci)][own.clamp(min=0)]
+            own = own_of(ci); keep = (own >= 0) & g['qm'][int(ci)][own.clamp(min=0)]
             BODY.clear(); BODY[int(ci)] = Df * g['qm'][int(ci)][None, :, None].to(Df.dtype)
             return Df[:, own.clamp(min=0)] * keep[None, :, None].to(Df.dtype)
         @torch.no_grad()
@@ -337,7 +341,52 @@ def main():
         else: json.dump(par, open(out + '/parity.json', 'w'), indent=1); log('wrote', out + '/parity.json')
         log('RUN_DONE parity', a.arm); return
 
-    if a.event_edit:
+    WHO, EDIT = {}, {}; OWNM = os.environ.get('LPD_OWN', ''); assert OWNM in ('', 'mask16'), OWNM      # LPD_OWN=mask16: which tokens belong to a body comes from the FRAME-16 instance mask only (four_pick2.py), not from the dense field's ownership, which is built from what the material does afterwards
+    if OWNM:
+        a.own = OWNM; a.own_file = os.environ.get('LPD_OWN_FILE', DW + '/runs/lpd-four/pick30b_own16.npz'); kind = kind + ' own=mask16'      # recorded in result.json (args, kind): before 2026-12-12 07:30 the ownership mode was only in the job log
+        _zo = np.load(a.own_file); _oc = [int(c) for c in _zo['clips']]; _oo = _zo['own16']
+    DROPF = None; _df = os.environ.get('LPD_DROP_FILE', '')              # LPD_DROP_FILE=<json {'drop': {clip: [token, ...]}}> (2026-12-12, own16 diagnostic): these frame-16 tokens get NO carrier; the written field D and every other token are unchanged
+    if _df:
+        assert a.carry and not a.event_edit and not a.state_none, 'LPD_DROP_FILE: a carrier arm with a state, without --event-edit'
+        _dj = json.load(open(_df)); DROPF = {int(k): sorted(set(int(x) for x in v)) for k, v in _dj['drop'].items()}; a.drop_file = _df; a.drop_tag = str(_dj.get('tag', '')); kind = kind + ' drop=' + os.path.basename(_df)
+    def own_of(ci):
+        import gen_dyn as GD
+        if OWNM: return torch.from_numpy(_oo[_oc.index(int(ci))].astype(np.int64)).to(dev)
+        GD.gt_field(g, ci); return GD._OWN[id(g)][0][int(ci)]
+    if a.state_none:
+        assert a.carry and dsrc is None and not a.event_edit, '--state-none is the carrier LoRA alone'
+        def dsrc(ci): return torch.zeros(H3.TRO, P, 2, device=dev)
+        kind = kind + ' nostate'
+    if a.event_edit in ('drop', 'stay', 'avoid', 'avoid2', 'pin'):
+        import gen_dyn as GD
+        assert dsrc is None and st is not None and a.carry and a.edit_file, '--event-edit drop / stay / avoid: a carrier arm with the TRUE field and --edit-file'
+        EVS = {int(c['ci']): c for c in json.load(open(a.edit_file))['clips']}
+        def choose(ci):                                                      # ONE event per clip: a mask-confirmed contact whose target and striker both own tokens, the largest peak displacement
+            own = own_of(ci); nt = lambda b: int((own == b).sum())
+            ev = [e for e in EVS[int(ci)]['events'] if e['contact'] == 'mask' and e['striker'] >= 0 and nt(e['target']) > 0 and nt(e['striker']) > 0]
+            return (max(ev, key=lambda e: e['peak']) if ev else None), own
+        @torch.no_grad()
+        def dsrc(ci):
+            D0 = own_D(ci).clone(); assert D0.shape == (H3.TRO, P, 2), D0.shape; e, own = choose(ci); e = e if (e is not None or a.event_edit != 'pin') else dict(target=-2, striker=-2, onset=4, peak=0.0, later_struck=[]); assert e is not None, 'clip %d has no usable event: restrict the run with LPD_CLIPS' % ci
+            T = own == e['target']; S = own == e['striker']; L = torch.zeros_like(T)
+            for b in e['later_struck']: L |= own == b
+            D = D0.clone(); who = D0.clone(); extra = {}
+            if a.event_edit == 'pin':                                            # control: a static body that nothing ever covers is carried AT ITS PLACE (how much does a carrier at rest pin the picture by itself?)
+                Bd = EVS[int(ci)]['bodies']; cand = [(int((own == int(b)).sum()), int(b)) for b, r in Bd.items() if r.get('clear') and int((own == int(b)).sum()) > 0]; assert cand, 'clip %d has no clear static body with tokens' % ci
+                pb = max(cand)[1]; T = own == pb; who[:, T] = 1.0; D[:, T] = 0; e = dict(e, target=pb, striker=-1, onset=4, later_struck=[]); S = torch.zeros_like(T); L = torch.zeros_like(T); extra = dict(pinned=pb)
+            elif a.event_edit == 'avoid2':                                       # the consistent version: the striker stops 2 frames before the target's FINE start (COM > 0.05 token), and every class-2 body that starts after that stays
+                Bd = EVS[int(ci)]['bodies']; o5 = Bd[str(e['target'])].get('onset005', -1); ts = max((o5 if o5 > 0 else int(e['onset'])) - 2, 1); fz = [int(b) for b, r in Bd.items() if r['cls'] == 2 and int(b) not in (e['target'], e['striker']) and (r.get('onset005', -1) > ts or (r.get('onset005', -1) < 0 and r['onset'] > ts))]
+                L = torch.zeros_like(T)
+                for b in fz: L |= own == b
+                D[ts:, S] = D0[ts - 1, S][None]; D[:, T] = 0; D[:, L] = 0; extra = dict(stop=ts, frozen=fz, target_onset005=o5)
+            elif a.event_edit == 'drop': who[:, T] = 0                           # the target loses its carriers, nothing else changes
+            elif a.event_edit == 'stay': D[:, T] = 0                           # the target is carried AT ITS PLACE while the striker keeps its true path (physically inconsistent on purpose)
+            elif a.event_edit == 'avoid': ts = max(int(e['onset']) - 6, 1); D[ts:, S] = D0[ts - 1, S][None]; D[:, T] = 0; D[:, L] = 0      # the striker stops before the contact; the target and everything struck later stay
+            WHO[int(ci)] = who; EDIT[int(ci)] = dict(mode=a.event_edit, target=int(e['target']), striker=int(e['striker']), onset=int(e['onset']), later_struck=[int(b) for b in e['later_struck']], target_tokens=int(T.sum()), striker_tokens=int(S.sum()), later_tokens=int(L.sum()),
+                                                     target_carried=int((T & (who.norm(dim=-1).amax(0) > 0.25)).sum()), target_peak_written=float(D[:, T].norm(dim=-1).max()) if bool(T.any()) else 0.0, **extra)
+            return D
+        kind = kind + ' edit=' + a.event_edit; log('EVENT EDIT %s: one event per clip (%s), carriers selected from the original true field' % (a.event_edit, a.edit_file))
+    if a.event_edit in ('freeze', 'delay'):
         import gen_dyn as GD
         assert dsrc is None and st is not None, '--event-edit edits the TRUE field of a state arm (no --state-from / --state-file)'
         @torch.no_grad()
@@ -387,13 +436,20 @@ def main():
             ps = psnr_frames(fr_real, CL.read_frames(stem)); checks['vae_recon_psnr'] = dict(clip=stem, mean=float(ps.mean()), min=float(ps.min()))
             log('check: VAE decode of the real latents vs the clip file: PSNR mean %.2f min %.2f dB' % (ps.mean(), ps.min()))
             assert ps.mean() > 22.0, 'decoded real latents do not look like the clip (PSNR %.1f dB): unpatchify / decode is wrong' % ps.mean()
-        Dd = (dsrc(ci) if dsrc is not None else own_D(ci)) if st is not None else None
+        Dd = (dsrc(ci) if dsrc is not None else own_D(ci)) if st is not None else None; Wd = WHO.pop(int(ci), None); carried = None
+        if DROPF is not None and Dd is not None and DROPF.get(int(ci)):
+            assert Wd is None and max(DROPF[int(ci)]) < P; Wd = Dd.clone(); Wd[:, torch.as_tensor(DROPF[int(ci)], device=Wd.device, dtype=torch.long)] = 0     # the dropped tokens are not selected as carriers (as --event-edit drop does for one target)
+        if a.carry and Dd is not None:                                          # which bodies actually get carrier tokens (selection = tokens that move > 0.25 token in the selecting field)
+            import gen_dyn as GD
+            own_ = own_of(ci); sel_ = (Wd if Wd is not None else Dd).norm(dim=-1).amax(0) > 0.25
+            carried = dict(tokens=int(sel_.sum()), bodies={str(int(b)): int(((own_ == b) & sel_).sum()) for b in own_[sel_].unique().tolist() if b >= 0}, peak={str(int(b)): float(Dd[:, own_ == b].norm(dim=-1).max()) for b in own_[sel_].unique().tolist() if b >= 0})
+        if carried is not None and DROPF is not None: carried['dropped_tokens'] = len(DROPF.get(int(ci), [])); carried['tokens_before_drop'] = int((Dd.norm(dim=-1).amax(0) > 0.25).sum())
         for k in range(a.nsamp):
             row = mm[i] if a.nsamp == 1 else mm[i, k]; x0c = x0.view(NL, P, 96)[:NC].cpu().numpy()
             if bool(np.any(row[-1] != 0)) and np.array_equal(row[:NC], x0c): x = torch.from_numpy(np.array(row)).to(dev).view(NL * P, 96)
             else:
                 gen = torch.Generator(device=dev); gen.manual_seed(SEED0 + ci + 100000 * k)
-                if st is not None: st.arm(ci, D=Dd if dsrc is not None else None)
+                if st is not None: st.arm(ci, D=Dd if dsrc is not None else None, **({'who': Wd} if Wd is not None else {}))
                 x = draw(x0, gen)
                 if st is not None: st.disarm()
                 row[:] = x.view(NL, P, 96).cpu().numpy(); nsampled += 1
@@ -409,6 +465,8 @@ def main():
                        real_tok_epe4_sim=mr_['tok_sim'].get('all', {}).get('epe4'), real_obj_ade=mr_['obj']['raw'].get('ade'), real_path_ratio=mr_['path_ratio']['median'], mass=mass(F), mass_real=mass(Fr))
             if Dd is not None:
                 ad = adherence(F, Dd.cpu().numpy()); adh += ad; pcr['adherence'] = adh_summary(ad)
+            if carried is not None: pcr['carried'] = carried
+            if int(ci) in EDIT: pcr['edit'] = EDIT[int(ci)]
             per_clip.append(pcr)
             if k == 0:
                 FG['v'].append(F['v']); FG['m'].append(F['m']); FG['vr'].append(Fr['v']); FG['mr'].append(Fr['m'])
@@ -447,7 +505,7 @@ def main():
     # the decoded-real field against the existing labels_dis (made from the clip file): how much the VAE round trip changes the measurement
     checks['real_field_vs_labels_dis'] = real['tok_dis'].get('all'); checks['parity'] = par
     if a.transport: checks['transport'] = st.stats()
-    if a.carry: checks['carry'] = st.stats(); assert checks['carry']['forwards_with_carriers'] > 0, 'no forward ran with carrier rows'
+    if a.carry: checks['carry'] = st.stats(); assert a.state_none or checks['carry']['forwards_with_carriers'] > 0, 'no forward ran with carrier rows'
     per_scene = {s_: dict(n=len([1 for i in idx if scene[i] == s_]), gen=motion_summary(recs, [stems[i] for i in idx if scene[i] == s_]), real=motion_summary(recs_real, [stems[i] for i in idx if scene[i] == s_]))
                  for s_ in sorted(set(scene[i] for i in idx))}
     cfs = None

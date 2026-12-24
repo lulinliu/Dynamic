@@ -24,7 +24,7 @@ import numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model as M
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 REF, TTR, TEV, NFR, GH, GW = 16, 68, 88, 107, 12, 21
 
 

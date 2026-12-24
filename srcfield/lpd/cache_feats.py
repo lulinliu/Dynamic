@@ -17,7 +17,7 @@ Files: <out>/feat_<name>.npy (written as .tmp, renamed when complete; existing f
 import os, sys, json, time, hashlib, argparse
 import numpy as np, torch
 
-DW = '/scratch/project/prj-02-phai-lab/lulin/Dynamic_World'; SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub')
+DW = os.environ.get("DYNAMIC_WORLD_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))); SUB = os.environ.get('LPD_SUB', DW + '/data/nvsynth/mt3sub')
 R = DW + '/mt3-motion-inference-20261124/deps/rtc_20261017'
 NCTX_F, NC, P, GH, GW, H, W, NF = 17, 5, 252, 12, 21, 384, 672, 107
 
