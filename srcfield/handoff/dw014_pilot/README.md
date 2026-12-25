@@ -1,6 +1,6 @@
 # DW-014　只用历史预测真实后续
 
-本目录是本地集成版。A 先读 17 帧，B 在相同 17 帧上提取冻结 MLLM 的连续隐状态，C 只编码后续 90 帧作目标。第一阶段只做表征预测。没有 H3 微调或正式数据成绩。下列命令在本目录运行。
+本目录是视觉预测分支的集成版。A 先读 17 帧，B 在相同 17 帧上提取冻结 MLLM 的连续隐状态，C 只编码后续 90 帧作目标。第一阶段只做表征预测。没有 H3 微调或正式数据成绩。下列命令在本目录运行。
 
 | 入口 | 用途 |
 |---|---|
@@ -31,6 +31,21 @@ python check_bridge.py "$LOCAL_VL_PROCESSOR" demo.npz
 python run_abc.py demo.npz demo_out --seed 17 --preset smoke
 python recompute_dw014.py demo.npz demo_out
 ```
+
+## 检查训练记录和留出预测
+
+对上面生成的合成 `demo.npz` 可执行下面的 CPU 自检。输出目录必须尚未存在。每个成员只做两步，日志中的阶段为 `check`。运行回放时保留 Python 的断言检查。
+
+```sh
+digest=$(python -c 'import hashlib, pathlib; print(hashlib.sha256(pathlib.Path("demo.npz").read_bytes()).hexdigest())')
+python audit_run.py demo.npz demo_audit --job synthetic --digest "$digest" --dry --steps 2 --bootstrap 25
+python replay_weights.py demo.npz demo_audit
+python gain.py demo.npz demo_audit/prediction
+```
+
+- [audit_run.py](audit_run.py) 按 optimizer 实际更新记录三折预测器和五路修正器，保存末步参数。真实运行另需固定代码指纹、作业号和输入摘要。时间不确定的 `unknown` 记录只能进入训练集。
+- [replay_weights.py](replay_weights.py) 核对参数与更新记录，仅用训练集目标恢复标准化，再重算留出集预测。
+- [gain.py](gain.py) 只读留出集的事前行。先在同一事件内平均，再按事件计算配对增益。多个目录必须使用同一缓存、不同种子和相同的其余配置。
 
 ## 真实输入接口
 

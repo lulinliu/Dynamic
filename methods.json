@@ -9,7 +9,8 @@
       "srcfield/handoff/dw014_pilot/extract_abc.py",
       "srcfield/handoff/dw014_pilot/audit_run.py",
       "srcfield/handoff/dw014_pilot/gain.py",
-      "srcfield/handoff/dw014_pilot/recompute_dw014.py"
+      "srcfield/handoff/dw014_pilot/recompute_dw014.py",
+      "srcfield/handoff/dw014_pilot/replay_weights.py"
     ],
     "files": [
       "srcfield/handoff/dw014_pilot/CACHE.md",
@@ -29,6 +30,7 @@
       "srcfield/handoff/dw014_pilot/gain.py",
       "srcfield/handoff/dw014_pilot/make_windows.py",
       "srcfield/handoff/dw014_pilot/recompute_dw014.py",
+      "srcfield/handoff/dw014_pilot/replay_weights.py",
       "srcfield/handoff/dw014_pilot/run_abc.py",
       "srcfield/handoff/dw014_pilot/test_windows.py",
       "srcfield/handoff/dw014_pilot/tests/test_dw014.py"
