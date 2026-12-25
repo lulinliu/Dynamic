@@ -9,7 +9,7 @@ Required keys
   c        float32 [N, K, D]   K time-segment features of the real following 90 frames (supervision only)
 
 T, D, K, H are inferred.  Rejected: missing / extra keys, wrong dtype or rank, non-finite values, empty strings,
-duplicate ids, phase not in {pre, near, post}, split not in {train, test}, an event or a rig present in both
+duplicate ids, phase not in {pre, near, post} (unknown allowed on train only), split not in {train, test}, an event or a rig present in both
 splits, fewer than 3 training events, no test rows.  Metadata strings are never model inputs; they are used only
 for grouping (folds, held-out check, shuffled-control donors) and for reporting.
 """
@@ -117,7 +117,8 @@ def validate_arrays(arr: dict, sha256: str = "") -> Cache:
     u, cnt = np.unique(ids, return_counts=True)
     if np.any(cnt > 1):
         _fail(f"duplicate ids: {u[cnt > 1][:5].tolist()} ({int((cnt > 1).sum())} duplicated)")
-    bad = sorted(set(meta["phase"].tolist()) - set(PHASES))
+    labelled = ~((meta["phase"] == "unknown") & (meta["split"] == "train"))
+    bad = sorted(set(meta["phase"][labelled].tolist()) - set(PHASES))
     if bad:
         _fail(f"phase values outside {PHASES}: {bad[:5]}")
     bad = sorted(set(meta["split"].tolist()) - set(SPLITS))

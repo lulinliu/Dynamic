@@ -16,7 +16,7 @@ def summarize(cache, directories, nboot=5000):
     if not len(ev):
         raise ValueError("no pre-event test rows")
     fingerprint = hashlib.sha256(cache.read_bytes()).hexdigest()
-    params, seeds, tables, decomposition = None, [], [], []
+    params, seeds, tables = None, [], []
     for d in directories:
         cfg = json.loads((d/"config.json").read_text())
         if cfg["cache"]["sha256"] != fingerprint:
@@ -43,7 +43,7 @@ def summarize(cache, directories, nboot=5000):
             tables.append(np.stack([total[group == i].mean(axis=0) for i in range(len(ev))]))
     # Repeated estimates on a given event count as one event throughout.
     table = np.mean(tables, axis=0)
-    rng = np.random.default_rng(42321)
+    rng = np.random.default_rng(4259)
     ix = rng.integers(0, len(ev), size=(nboot,len(ev)))
     def interval(x):
         return np.percentile(x, [2.5,97.5]).tolist() if len(ev)>1 and np.isfinite(x).all() else None
@@ -60,7 +60,7 @@ def summarize(cache, directories, nboot=5000):
                     by_seed=[float((t[:,i]-t[:,j]).mean()) for t in tables])
     return dict(scope="pre / held out only", protocol=params, cache_sha256=fingerprint,
                 rows=int(mask.sum()), events=len(ev), groups=len(set(data["rig"][mask])),
-                seeds=seeds, bootstrap_draws=nboot, bootstrap_seed=42321,
+                seeds=seeds, bootstrap_draws=nboot, bootstrap_seed=4259,
                 event_mse={arm:float(table[:,i].mean()) for i,arm in enumerate(ARMS)},
                 gains=[compare(a,"phys") for a in ("motion","vis","A","desc","phys_shuf")]+
                       [compare(a,"A") for a in ("last","cv")],

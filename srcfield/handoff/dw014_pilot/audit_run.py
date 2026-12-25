@@ -40,6 +40,15 @@ def run(args):
     cache = load_npz(args.cache)
     if cache.T != 3 or cache.K != 15 or cache.sha256 != args.digest:
         raise ValueError("expected locked 3+15 bin cache")
+    p.assign_folds(cache.meta["event"][cache.mask("train")], cfg.seed)
+    p.shuffle_donors(cache.meta, cfg.seed, "error")
+    if not args.dry:
+        if (cache.D,cache.H) != (1408,5120) or len(set(cache.meta["event"])) != cache.N:
+            raise ValueError("one row per event, expected V-JEPA 2 and H3 feature widths")
+        if len(set(cache.meta["rig"])) != cache.N:
+            raise ValueError("select at most one row per source group")
+        if not np.all(cache.meta["phase"][cache.mask("test")] == "pre"):
+            raise ValueError("reserve only confirmed pre-event clips for this pilot")
     if args.steps < 2 or args.bootstrap < 1 or not args.job:
         raise ValueError("invalid fixed budget or job")
     if not args.dry and not args.code:

@@ -34,6 +34,15 @@ def silent(*a, **k):
 
 
 class TestContract(unittest.TestCase):
+    def test_unknown_phase_train_only(self):
+        arr = fx()
+        arr["phase"] = arr["phase"].astype("U7")
+        arr["phase"][arr["split"] == "train"] = "unknown"
+        validate_arrays(arr)
+        arr["phase"][arr["split"] == "test"] = "unknown"
+        with self.assertRaises(ContractError):
+            validate_arrays(arr)
+
     def test_fixture_valid_and_roundtrip_without_pickle(self):
         arr = fx()
         os.makedirs(TMP, exist_ok=True)
