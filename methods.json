@@ -11,7 +11,9 @@
       "srcfield/handoff/dw014_pilot/audit_run.py",
       "srcfield/handoff/dw014_pilot/gain.py",
       "srcfield/handoff/dw014_pilot/recompute_dw014.py",
-      "srcfield/handoff/dw014_pilot/replay_weights.py"
+      "srcfield/handoff/dw014_pilot/replay_weights.py",
+      "srcfield/handoff/dw015_qwen/dw015_probe_r3.py",
+      "srcfield/handoff/dw016_wisa/dw016_first_r3.py"
     ],
     "files": [
       "srcfield/handoff/dw014_pilot/CACHE.md",
@@ -35,7 +37,20 @@
       "srcfield/handoff/dw014_pilot/replay_weights.py",
       "srcfield/handoff/dw014_pilot/run_abc.py",
       "srcfield/handoff/dw014_pilot/test_windows.py",
-      "srcfield/handoff/dw014_pilot/tests/test_dw014.py"
+      "srcfield/handoff/dw014_pilot/tests/test_dw014.py",
+      "srcfield/handoff/dw015_qwen/dw015_probe.py",
+      "srcfield/handoff/dw015_qwen/dw015_probe.sbatch",
+      "srcfield/handoff/dw015_qwen/dw015_probe_r2.sbatch",
+      "srcfield/handoff/dw015_qwen/dw015_probe_r3.py",
+      "srcfield/handoff/dw015_qwen/dw015_probe_r3.sbatch",
+      "srcfield/handoff/dw015_qwen/pack_dw015.py",
+      "srcfield/handoff/dw015_qwen/recompute_tables.py",
+      "srcfield/handoff/dw016_wisa/dw016_first.py",
+      "srcfield/handoff/dw016_wisa/dw016_first.sbatch",
+      "srcfield/handoff/dw016_wisa/dw016_first_r3.py",
+      "srcfield/handoff/dw016_wisa/dw016_r3.sbatch",
+      "srcfield/handoff/dw016_wisa/dw016_screen.py",
+      "srcfield/handoff/dw016_wisa/dw016_screen_r3.py"
     ]
   },
   "mix21-fm": {
