@@ -1,4 +1,39 @@
 {
+  "visual-correction-pilot": {
+    "title": "视觉预测与 MLLM 修正",
+    "description": "只读 17 帧可见历史，比较运动、物理与等容量视觉修正对 90 帧真实后续的预测。",
+    "entry": "srcfield/handoff/dw014_pilot/run_abc.py",
+    "related": [
+      "srcfield/handoff/dw014_pilot/README.md",
+      "srcfield/handoff/dw014_pilot/make_windows.py",
+      "srcfield/handoff/dw014_pilot/extract_abc.py",
+      "srcfield/handoff/dw014_pilot/audit_run.py",
+      "srcfield/handoff/dw014_pilot/gain.py",
+      "srcfield/handoff/dw014_pilot/recompute_dw014.py"
+    ],
+    "files": [
+      "srcfield/handoff/dw014_pilot/CACHE.md",
+      "srcfield/handoff/dw014_pilot/FEATURES.md",
+      "srcfield/handoff/dw014_pilot/README.md",
+      "srcfield/handoff/dw014_pilot/audit_run.py",
+      "srcfield/handoff/dw014_pilot/check_bridge.py",
+      "srcfield/handoff/dw014_pilot/check_extraction.py",
+      "srcfield/handoff/dw014_pilot/dw014/__init__.py",
+      "srcfield/handoff/dw014_pilot/dw014/__main__.py",
+      "srcfield/handoff/dw014_pilot/dw014/contract.py",
+      "srcfield/handoff/dw014_pilot/dw014/fixture.py",
+      "srcfield/handoff/dw014_pilot/dw014/models.py",
+      "srcfield/handoff/dw014_pilot/dw014/pipeline.py",
+      "srcfield/handoff/dw014_pilot/dw014/report.py",
+      "srcfield/handoff/dw014_pilot/extract_abc.py",
+      "srcfield/handoff/dw014_pilot/gain.py",
+      "srcfield/handoff/dw014_pilot/make_windows.py",
+      "srcfield/handoff/dw014_pilot/recompute_dw014.py",
+      "srcfield/handoff/dw014_pilot/run_abc.py",
+      "srcfield/handoff/dw014_pilot/test_windows.py",
+      "srcfield/handoff/dw014_pilot/tests/test_dw014.py"
+    ]
+  },
   "mix21-fm": {
     "title": "纯 Flow Matching",
     "description": "只微调视频渲染 LoRA。与 fm1k 共用模型和目标，使用全量合格训练清单。",

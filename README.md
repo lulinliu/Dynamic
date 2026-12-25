@@ -4,9 +4,20 @@
 
 这个项目把问题分成三步。先从前缀读出场景状态，再沿**物理时间**预测状态变化，最后在**扩散去噪**时让视频读取预测。两条时间轴可以相互作用。探针能读出碰撞、计划能预测碰撞、成片按计划发生碰撞，需要分别检验。
 
+## 视觉预测与 MLLM 修正
+
+当前分支 `method/visual-correction-pilot` 从 [17 帧预测实验](srcfield/handoff/dw014_pilot/README.md) 开始。把真实后续 90 帧留作预测目标。先看物理指令能否在交互发生前改善预测，再考虑生成器能否执行这些预测。下面的总览保留原有方法，便于追溯对照。
+
+```sh
+git switch method/visual-correction-pilot
+python3 methods.py visual-correction-pilot
+```
+
+[新会话速读](AGENTS.md) · [特征契约](srcfield/handoff/dw014_pilot/FEATURES.md) · [训练更新审计](srcfield/handoff/dw014_pilot/audit_run.py) · [按事件计算增益](srcfield/handoff/dw014_pilot/gain.py)
+
 ## 从这里开始
 
-`main` 保留已整理的源码和早期实验记录。**50 个 `method/*` 分支**分别收录方法和主要实验对照。每个分支都有 README、入口和相关实现。共用同一脚本的分支在 [methods.json](methods.json) 中标明各自的参数或选择值。步数、随机种子等参数变化留在同一分支。
+`main` 保留已整理的源码和早期实验记录。**原有的 50 个方法分支**分别收录方法和主要实验对照。每个分支都有 README、入口和相关实现。共用同一脚本的分支在 [methods.json](methods.json) 中标明各自的参数或选择值。步数、随机种子等参数变化留在同一分支。
 
 ```sh
 git clone https://github.com/lulinliu/Dynamic.git

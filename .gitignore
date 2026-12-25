@@ -37,3 +37,9 @@ __pycache__/
 *.key
 .env
 .env.*
+
+# Pilot entry points and source documentation
+!/AGENTS.md
+!/CLAUDE.md
+!/srcfield/handoff/dw014_pilot/*.md
+/srcfield/handoff/dw014_pilot/_tmp/
